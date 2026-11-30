@@ -1,5 +1,6 @@
 "use client";
 
+import { SEVERITY_CLASSES, lowerIsBetter, usageSeverity } from "@/lib/analytics/severity";
 import { useState } from "react";
 
 import type { Filters } from "@/lib/analytics/filters";
@@ -128,7 +129,7 @@ function ratingOf(metric: string, value: number | null): "good" | "needs" | "poo
     return value <= t[0] ? "good" : value <= t[1] ? "needs" : "poor";
 }
 
-const RATING_TEXT = { good: "text-emerald-700 dark:text-emerald-300", needs: "text-amber-700 dark:text-amber-300", poor: "text-signal" } as const;
+const RATING_TEXT = { good: "text-ok-text", needs: "text-watch-text", poor: "text-signal-text" } as const;
 
 export function VitalsPanel() {
     const { from, to } = useDash();
@@ -154,8 +155,8 @@ export function VitalsPanel() {
                                         {total > 0 && (
                                             <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-rule" role="img"
                                                 aria-label={`${Math.round((m.good / total) * 100)}% good, ${Math.round((m.needsImprovement / total) * 100)}% needs improvement, ${Math.round((m.poor / total) * 100)}% poor`}>
-                                                <span className="bg-emerald-500" style={{ width: `${(m.good / total) * 100}%` }} />
-                                                <span className="bg-amber-500" style={{ width: `${(m.needsImprovement / total) * 100}%` }} />
+                                                <span className="bg-ok" style={{ width: `${(m.good / total) * 100}%` }} />
+                                                <span className="bg-watch" style={{ width: `${(m.needsImprovement / total) * 100}%` }} />
                                                 <span className="bg-signal" style={{ width: `${(m.poor / total) * 100}%` }} />
                                             </div>
                                         )}
@@ -339,7 +340,7 @@ export function UsagePanel() {
                             <Stat label="API calls in range" value={data.byModel.reduce((t, m) => t + m.calls, 0)} />
                             <Stat label="Failed calls" value={data.byModel.reduce((t, m) => t + m.failures, 0)} />
                         </dl>
-                        {tavilyWarn && <p role="alert" className="text-sm text-signal">Tavily is at {data.tavily.usedPct}% of its monthly credits. Set NEWS_SOURCES=free to stop using them.</p>}
+                        {tavilyWarn && <p role="alert" className={`text-sm font-medium ${SEVERITY_CLASSES[usageSeverity(data.tavily.usedPct)].text}`}>Tavily is at {data.tavily.usedPct}% of its monthly credits. Set NEWS_SOURCES=free to stop using them.</p>}
                         <div className="overflow-x-auto">
                             <table className={`w-full min-w-[36rem] border-collapse ${cell.text}`}>
                                 <caption className="sr-only">API usage by provider and model</caption>
@@ -351,7 +352,7 @@ export function UsagePanel() {
                                             <td className={`${cell.py} pr-4 text-ink-soft`}>{m.model.replace("openai/", "") || "–"}</td>
                                             <td className={`${cell.py} pr-4 text-ink-soft`}>{m.kind}</td>
                                             <td className={`${cell.py} pr-4 text-right tabular-nums`}>{nf(m.calls)}</td>
-                                            <td className={`${cell.py} pr-4 text-right tabular-nums ${m.failures > 0 ? "text-signal" : "text-muted"}`}>{m.failures}</td>
+                                            <td className={`${cell.py} pr-4 text-right tabular-nums ${m.failures > 0 ? SEVERITY_CLASSES[lowerIsBetter(m.failures, 3, 10)].text : "text-muted"}`}>{m.failures}</td>
                                             <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{m.promptTokens ? nf(m.promptTokens) : "–"}</td>
                                             <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{m.completionTokens ? nf(m.completionTokens) : "–"}</td>
                                             <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{m.credits || "–"}</td>
@@ -410,7 +411,7 @@ export function FactCheckPanel() {
                                                 <td className={`${cell.py} whitespace-nowrap pr-4 ${fixes === 0 ? "" : "font-medium"}`}>{r.date}</td>
                                                 <td className={`${cell.py} pr-4 text-ink-soft`}>{r.model.replace("openai/", "")}</td>
                                                 <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{r.storiesIn} → {r.storiesOut}</td>
-                                                <td className={`${cellClass(r.droppedStories)} ${r.droppedStories > 0 ? "text-signal" : ""}`}>{r.droppedStories}</td>
+                                                <td className={`${cellClass(r.droppedStories)} ${r.droppedStories > 0 ? SEVERITY_CLASSES[lowerIsBetter(r.droppedStories, 3, 8)].text : ""}`}>{r.droppedStories}</td>
                                                 <td className={cellClass(r.trimmedSentences)}>{r.trimmedSentences}</td>
                                                 <td className={cellClass(r.headlinesReplaced)}>{r.headlinesReplaced}</td>
                                                 <td className={cellClass(r.droppedRepos)}>{r.droppedRepos}</td>
@@ -459,9 +460,9 @@ export function ReliabilityPanel() {
                                         <tr key={s.host} className="border-b border-rule/60 last:border-0">
                                             <td className={`${cell.py} pr-4`}>{s.host}</td>
                                             <td className={`${cell.py} pr-4 text-right tabular-nums`}>{s.kept}</td>
-                                            <td className={`${cell.py} pr-4 text-right tabular-nums ${s.dropped > 0 ? "text-signal" : "text-muted"}`}>{s.dropped}</td>
+                                            <td className={`${cell.py} pr-4 text-right tabular-nums ${s.dropped > 0 ? SEVERITY_CLASSES[lowerIsBetter(s.dropped, 3, 8)].text : "text-muted"}`}>{s.dropped}</td>
                                             <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{s.editions}</td>
-                                            <td className={`${cell.py} pr-4 text-right tabular-nums ${s.keptPct < 60 ? "text-signal" : ""}`}>{s.keptPct}%</td>
+                                            <td className={`${cell.py} pr-4 text-right tabular-nums ${s.keptPct < 40 ? SEVERITY_CLASSES.bad.text : s.keptPct < 60 ? SEVERITY_CLASSES.warn.text : s.keptPct < 80 ? SEVERITY_CLASSES.watch.text : SEVERITY_CLASSES.good.text}`}>{s.keptPct}%</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -570,7 +571,7 @@ export function AnnotationsPanel({ onChange }: { onChange: () => void }) {
                 </label>
                 <button type="submit" disabled={busy || !label.trim()} className="btn">{busy ? "Saving…" : "Add note"}</button>
             </form>
-            {error && <p role="alert" className="text-sm text-signal">{error}</p>}
+            {error && <p role="alert" className="text-sm text-signal-text">{error}</p>}
             <Async api={api} rows={1}>
                 {(data) => !data.available ? <Setup title="Annotations table missing">{TABLES_NOTE}</Setup>
                     : data.annotations.length === 0 ? <p className="text-xs text-muted">No notes in this range. Notes appear as markers on the traffic chart.</p>
@@ -579,7 +580,7 @@ export function AnnotationsPanel({ onChange }: { onChange: () => void }) {
                                 {data.annotations.map((a) => (
                                     <li key={a.id} className="flex items-center justify-between gap-3 py-1.5">
                                         <span><span className="font-mono text-xs text-muted">{a.day}</span> {a.label}</span>
-                                        <button type="button" onClick={() => remove(a.id)} aria-label={`Delete note ${a.label}`} className="text-xs text-muted hover:text-signal">Delete</button>
+                                        <button type="button" onClick={() => remove(a.id)} aria-label={`Delete note ${a.label}`} className="text-xs text-muted hover:text-signal-text">Delete</button>
                                     </li>
                                 ))}
                             </ul>
@@ -639,7 +640,7 @@ export function TokensPanel() {
                 </label>
                 <button type="submit" disabled={busy || !name.trim()} className="btn">{busy ? "Creating…" : "Create token"}</button>
             </form>
-            {error && <p role="alert" className="text-sm text-signal">{error}</p>}
+            {error && <p role="alert" className="text-sm text-signal-text">{error}</p>}
             {created && (
                 <div className="rounded-xl border border-signal/30 bg-signal/5 p-3 text-sm" role="status">
                     <p className="font-medium">Copy this token now. It is shown once and cannot be recovered.</p>
@@ -662,7 +663,7 @@ export function TokensPanel() {
                                             {t.name} <span className="font-mono text-xs text-muted">{t.prefix}…</span>
                                             <span className="ml-2 text-xs text-muted">created {t.createdAt.slice(0, 10)} · {t.revokedAt ? `revoked ${t.revokedAt.slice(0, 10)}` : t.lastUsedAt ? `last used ${t.lastUsedAt.slice(0, 10)}` : "never used"}</span>
                                         </span>
-                                        {!t.revokedAt && <button type="button" onClick={() => revoke(t.id)} className="text-xs text-muted hover:text-signal">Revoke</button>}
+                                        {!t.revokedAt && <button type="button" onClick={() => revoke(t.id)} className="text-xs text-muted hover:text-signal-text">Revoke</button>}
                                     </li>
                                 ))}
                             </ul>
@@ -729,7 +730,7 @@ export function DigestPanel() {
                         </div>
                         <div className="flex flex-wrap items-center gap-3">
                             <button type="button" className="btn" disabled={busy || !any} onClick={sendTest}>{busy ? "Sending…" : "Send a test now"}</button>
-                            {result && <span role="status" className={`text-sm ${result.ok ? "text-ink-soft" : "text-signal"}`}>{result.text}</span>}
+                            {result && <span role="status" className={`text-sm ${result.ok ? "text-ink-soft" : "text-signal-text"}`}>{result.text}</span>}
                         </div>
                     </div>
                 );

@@ -135,7 +135,7 @@ export function VisitorsSection({ token, from, to, zone, clock, onUnauthorized }
 
             {error ? (
                 <div className="flex flex-col items-start gap-3 rounded-2xl border border-signal/30 bg-signal/5 p-5">
-                    <p className="text-sm text-signal">Failed to load visitors.</p>
+                    <p className="text-sm text-signal-text">Failed to load visitors.</p>
                     <button type="button" onClick={() => setAttempt((n) => n + 1)}
                         className="label rounded-full border border-rule px-3 py-1 text-ink-soft transition-colors hover:text-ink">
                         Retry

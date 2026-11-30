@@ -345,11 +345,12 @@ export async function queryQuality(): Promise<QualityResult> {
 // ---------------------------------------------------------------------------
 export interface PreviewResult {
     platforms: { platform: string; previews: number; visits: number }[];
-    pages: { path: string; previews: number }[];
+    /** Per page: previews fetched, and sessions that arrived on it from a shared link. */
+    pages: { path: string; previews: number; visits: number }[];
 }
 
 export async function queryPreviews(from: string, to: string): Promise<PreviewResult> {
-    const [previews, visits, pages] = await Promise.all([
+    const [previews, visits, pages, pageVisits] = await Promise.all([
         rows(sql`
       SELECT COALESCE(props->>'platform', 'unknown') AS platform, COUNT(*)::int AS n
       FROM events WHERE ${tsInDays(from, to)} AND name = 'link_preview' GROUP BY 1`),
@@ -359,8 +360,16 @@ export async function queryPreviews(from: string, to: string): Promise<PreviewRe
       GROUP BY 1`),
         rows(sql`
       SELECT path, COUNT(*)::int AS n FROM events
-      WHERE ${tsInDays(from, to)} AND name = 'link_preview' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`)
+      WHERE ${tsInDays(from, to)} AND name = 'link_preview' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`),
+        // Sessions that landed on a page from a link someone pasted or shared.
+        rows(sql`
+      SELECT path, COUNT(DISTINCT session_id)::int AS n
+      FROM events
+      WHERE ${tsInDays(from, to)} AND name = 'pageview'
+        AND source_channel IN ('social', 'messaging', 'community', 'shares')
+      GROUP BY 1`)
     ]);
+    const pageVisitMap = new Map(pageVisits.map((row) => [String(row.path), num(row.n)]));
     const visitMap = new Map(visits.map((row) => [String(row.platform).toLowerCase(), num(row.n)]));
     return {
         platforms: previews
@@ -370,7 +379,7 @@ export async function queryPreviews(from: string, to: string): Promise<PreviewRe
                 visits: visitMap.get(String(row.platform).toLowerCase()) ?? 0
             }))
             .sort((a, b) => b.previews - a.previews),
-        pages: pages.map((row) => ({ path: String(row.path), previews: num(row.n) }))
+        pages: pages.map((row) => ({ path: String(row.path), previews: num(row.n), visits: pageVisitMap.get(String(row.path)) ?? 0 }))
     };
 }
 

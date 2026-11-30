@@ -5,6 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { Filters } from "@/lib/analytics/filters";
 import type { ClockMode, Zone } from "@/lib/analytics/timezone";
 
+import { Info } from "./Info";
+
 // ---------------------------------------------------------------------------
 // Dashboard context: what every panel needs to fetch and to format times.
 // ---------------------------------------------------------------------------
@@ -125,7 +127,7 @@ export function Loading({ rows = 4 }: { rows?: number }) {
 export function ErrorBox({ onRetry, message = "Failed to load." }: { onRetry: () => void; message?: string }) {
     return (
         <div className="flex flex-col items-start gap-3 rounded-2xl border border-signal/30 bg-signal/5 p-4" role="alert">
-            <p className="text-sm text-signal">{message}</p>
+            <p className="text-sm text-signal-text">{message}</p>
             <button type="button" onClick={onRetry}
                 className="label rounded-full border border-rule px-3 py-1 text-ink-soft transition-colors hover:text-ink">
                 Retry
@@ -180,6 +182,9 @@ export function MiniBars({ values, title, height = 64, highlight }: {
 // ---------------------------------------------------------------------------
 export const OPEN_PANEL_EVENT = "sg-open-panel";
 
+/** Panels are numbered §01, §02… in page order, like the sections of an edition. */
+const PANEL_ORDER = ["traffic", "annotations", "editions", "stories", "timing", "behavior", "sources", "visitors", "audience", "health", "production", "tools", "export"];
+
 export function Panel({ id, title, subtitle, actions, children }: {
     id: string;
     title: string;
@@ -188,6 +193,7 @@ export function Panel({ id, title, subtitle, actions, children }: {
     children: React.ReactNode;
 }) {
     const key = `sg-analytics-open:${id}`;
+    const order = PANEL_ORDER.indexOf(id);
     const [open, setOpen] = useState(true);
 
     useEffect(() => {
@@ -220,12 +226,18 @@ export function Panel({ id, title, subtitle, actions, children }: {
             <div className="flex items-start justify-between gap-3 p-5 sm:px-6">
                 <button type="button" onClick={toggle} aria-expanded={open} aria-controls={`${id}-body`}
                     className="group flex min-w-0 flex-1 items-start gap-3 text-left">
-                    <span aria-hidden="true" className={`mt-1.5 inline-block text-xs text-muted transition-transform ${open ? "rotate-90" : ""}`}>▶</span>
+                    <span aria-hidden="true" className={`mt-2 inline-block text-[0.625rem] text-muted transition-transform ${open ? "rotate-90" : ""}`}>▶</span>
                     <span className="min-w-0">
-                        <h2 id={`${id}-heading`} className="font-display text-xl group-hover:text-signal">{title}</h2>
+                        <h2 id={`${id}-heading`} className="flex items-baseline gap-3 font-display text-2xl group-hover:text-signal-text">
+                            {order >= 0 && (
+                                <span aria-hidden="true" className="font-sans text-sm font-bold tracking-[0.06em] text-signal-text">§{String(order + 1).padStart(2, "0")}</span>
+                            )}
+                            {title}
+                        </h2>
                         {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
                     </span>
                 </button>
+                <Info term={id} align="right" />
                 {open && actions}
             </div>
             {open && (
@@ -240,7 +252,10 @@ export function Panel({ id, title, subtitle, actions, children }: {
 export function SubHeading({ children, note }: { children: React.ReactNode; note?: string }) {
     return (
         <div className="mb-3">
-            <h3 className="font-display text-lg">{children}</h3>
+            <h3 className="flex items-center gap-2 font-display text-lg">
+                {children}
+                {typeof children === "string" && <Info term={children} />}
+            </h3>
             {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
         </div>
     );

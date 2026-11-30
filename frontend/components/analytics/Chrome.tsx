@@ -41,7 +41,7 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
         <nav aria-label="Sections" className="flex items-center gap-1 overflow-x-auto pb-2">
             {sections.map((s) => (
                 <button key={s.id} type="button" onClick={() => jumpTo(s.id)} aria-current={active === s.id ? "true" : undefined}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs transition-colors ${active === s.id ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}>
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors ${active === s.id ? "bg-signal text-signal-ink" : "text-ink-soft hover:text-ink"}`}>
                     {s.label}
                 </button>
             ))}
@@ -173,7 +173,7 @@ export function SavedViews({ currentQuery, onApply }: { currentQuery: string; on
                             {views.map((v) => (
                                 <li key={v.id} className="flex items-center justify-between gap-2">
                                     <button type="button" onClick={() => { onApply(v.query); setOpen(false); }} className="min-w-0 flex-1 truncate rounded-lg px-2 py-1 text-left text-sm hover:bg-rule/60">{v.name}</button>
-                                    <button type="button" onClick={() => update(views.filter((x) => x.id !== v.id))} aria-label={`Delete ${v.name}`} className="px-1 text-xs text-muted hover:text-signal">✕</button>
+                                    <button type="button" onClick={() => update(views.filter((x) => x.id !== v.id))} aria-label={`Delete ${v.name}`} className="px-1 text-xs text-muted hover:text-signal-text">✕</button>
                                 </li>
                             ))}
                         </ul>
@@ -278,7 +278,7 @@ export function AlertsBanner({ storageWarning }: { storageWarning?: string | nul
         <div className="space-y-2" role="region" aria-label="Alerts">
             {shown.map((a) => (
                 <div key={a.id} role={a.severity === "warning" ? "alert" : "status"}
-                    className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${a.severity === "warning" ? "border-signal/30 bg-signal/5 text-signal" : "border-rule bg-surface text-ink-soft"}`}>
+                    className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${a.severity === "warning" ? "border-signal/30 bg-signal/5 text-signal-text" : "border-rule bg-surface text-ink-soft"}`}>
                     <span>{a.message}</span>
                     <button type="button" onClick={() => dismiss(a.id)} aria-label="Dismiss" className="shrink-0 text-xs opacity-70 hover:opacity-100">✕</button>
                 </div>

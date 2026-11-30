@@ -64,7 +64,7 @@ export function LoginForm({ onLogin, reason }: LoginFormProps) {
             <div className="mb-8 text-center">
                 <div className="inline-flex items-center gap-2 mb-3">
                     <div className="h-px w-8 bg-signal" />
-                    <span className="label text-signal">Private</span>
+                    <span className="label text-signal-text">Private</span>
                     <div className="h-px w-8 bg-signal" />
                 </div>
                 <h1 className="font-display text-4xl">Analytics</h1>
@@ -92,7 +92,7 @@ export function LoginForm({ onLogin, reason }: LoginFormProps) {
                 {error && (
                     <div
                         role="alert"
-                        className="rounded-xl border border-signal/30 bg-signal/5 px-4 py-3 text-sm text-signal"
+                        className="rounded-xl border border-signal/30 bg-signal/5 px-4 py-3 text-sm text-signal-text"
                     >
                         {error}
                     </div>

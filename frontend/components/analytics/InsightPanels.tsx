@@ -1,10 +1,12 @@
 "use client";
 
+import { SEVERITY_CLASSES, lowerIsBetter, usageSeverity } from "@/lib/analytics/severity";
 import { useMemo, useState } from "react";
 
 import { clockLabel, relativeTime, shortDateTime } from "@/lib/analytics/timezone";
 
 import { Async, MiniBars, SubHeading, qs, useApi, useCell, useDash } from "./ui";
+import { Info } from "./Info";
 
 // Types mirror lib/analytics/insights.ts (the API's JSON).
 interface HeatmapData { cells: number[][]; total: number; max: number }
@@ -16,7 +18,22 @@ interface PipelineData { editions: PipelineRow[]; correlations: { trait: string;
 interface NavData { transitions: { from: string; to: string; count: number }[]; exits: { type: string; views: number; exitPct: number }[] }
 interface NotFoundData { daily: { day: string; views: number }[]; paths: { path: string; views: number; suggestion: string | null }[] }
 interface QualityData { hourly: { t: string; events: number }[]; lastEvent: string | null; lastPageview: string | null; eventsLast24h: number; avgEventsPerDay7d: number; silentHours24h: number }
-interface PreviewData { platforms: { platform: string; previews: number; visits: number }[]; pages: { path: string; previews: number }[] }
+interface PreviewData { platforms: { platform: string; previews: number; visits: number }[]; pages: { path: string; previews: number; visits: number }[] }
+
+/** The social card served for a page path: /gazette/DATE → /og/DATE, a story → /og/DATE/SLUG. */
+function cardFor(path: string): string {
+    const story = /^\/gazette\/(\d{4}-\d{2}-\d{2})\/story\/([^/?#]+)/.exec(path);
+    if (story) return `/og/${story[1]}/${story[2]}`;
+    const edition = /^\/gazette\/(\d{4}-\d{2}-\d{2})/.exec(path);
+    return edition ? `/og/${edition[1]}` : "/og";
+}
+
+/** Click-through of a card: visits that came from shared links, per preview fetched. Needs 10 previews to be judged. */
+function ctrSeverity(previews: number, visits: number): { pct: number | null; severity: keyof typeof SEVERITY_CLASSES } {
+    if (previews < 10) return { pct: previews > 0 ? (visits / previews) * 100 : null, severity: "neutral" };
+    const pct = (visits / previews) * 100;
+    return { pct, severity: pct >= 8 ? "good" : pct >= 4 ? "watch" : pct >= 2 ? "warn" : "bad" };
+}
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -101,7 +118,7 @@ export function AnomaliesPanel() {
                     <ul className="space-y-2 text-sm">
                         {flagged.map((d) => (
                             <li key={d.day} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-rule px-3 py-2">
-                                <span className={`label rounded-full px-2 py-0.5 ${d.flag === "high" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-signal/10 text-signal"}`}>{d.flag === "high" ? "High" : "Low"}</span>
+                                <span className={`label rounded-full px-2 py-0.5 ${d.flag === "high" ? "bg-ok/15 text-ok-text" : "bg-signal/15 text-signal-text"}`}>{d.flag === "high" ? "High" : "Low"}</span>
                                 <span className="font-mono">{d.day}</span>
                                 <span className="text-ink-soft">{d.views.toLocaleString()} views vs about {d.expected.toLocaleString()} usual{d.ratio !== null ? ` (${d.ratio}×)` : ""}</span>
                             </li>
@@ -230,9 +247,9 @@ export function PipelinePanel() {
                                         return (
                                             <tr key={e.date} className="border-b border-rule/60 last:border-0">
                                                 <td className={`${cell.py} whitespace-nowrap pr-4`} title={`Generated ${shortDateTime(e.generatedAt, zone, clock)}`}>{e.date}</td>
-                                                <td className={`${cell.py} pr-4 ${fallback ? "text-signal" : "text-ink-soft"}`} title={fallback ? "Gemini fallback: Groq failed for this edition" : undefined}>{e.model.replace("openai/", "")}</td>
+                                                <td className={`${cell.py} pr-4 ${fallback ? SEVERITY_CLASSES.warn.text : "text-ink-soft"}`} title={fallback ? "Gemini fallback: Groq failed for this edition" : undefined}>{e.model.replace("openai/", "")}</td>
                                                 <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{e.latencySeconds === null ? "–" : `${e.latencySeconds}s`}</td>
-                                                <td className={`${cell.py} pr-4 text-right tabular-nums ${thin ? "text-signal" : ""}`}>{e.stories}</td>
+                                                <td className={`${cell.py} pr-4 text-right tabular-nums ${e.stories < 5 ? SEVERITY_CLASSES.bad.text : thin ? SEVERITY_CLASSES.warn.text : SEVERITY_CLASSES.good.text}`}>{e.stories}</td>
                                                 <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{e.linkedStories}</td>
                                                 <td className={`${cell.py} pr-4 text-right tabular-nums text-ink-soft`}>{e.sourceHosts}</td>
                                                 <td className={`${cell.py} pr-4 text-right tabular-nums`}>{e.views48h}</td>
@@ -370,10 +387,10 @@ export function QualityPanel() {
                             <div className="mt-1 flex justify-between font-mono text-[10px] text-muted"><span>48 h ago</span><span>now</span></div>
                         </div>
                         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-                            <div><dt className="label">Last event</dt><dd className={stale ? "text-signal" : ""}>{q.lastEvent ? `${relativeTime(q.lastEvent)} · ${shortDateTime(q.lastEvent, zone, clock)}` : "never"}</dd></div>
+                            <div><dt className="label">Last event</dt><dd className={`font-medium ${stale ? SEVERITY_CLASSES.bad.text : SEVERITY_CLASSES.good.text}`}>{q.lastEvent ? `${relativeTime(q.lastEvent)} · ${shortDateTime(q.lastEvent, zone, clock)}` : "never"}</dd></div>
                             <div><dt className="label">Last page view</dt><dd>{q.lastPageview ? relativeTime(q.lastPageview) : "never"}</dd></div>
                             <div><dt className="label">Events, last 24 h</dt><dd className="tabular-nums">{q.eventsLast24h} <span className="text-xs text-muted">(avg {q.avgEventsPerDay7d}/day this week)</span></dd></div>
-                            <div><dt className="label">Silent hours, last 24 h</dt><dd className="tabular-nums">{q.silentHours24h} of 24</dd></div>
+                            <div><dt className="label">Silent hours, last 24 h</dt><dd className={`font-medium tabular-nums ${SEVERITY_CLASSES[q.silentHours24h === 0 ? "good" : q.silentHours24h <= 3 ? "watch" : q.silentHours24h <= 8 ? "warn" : "bad"].text}`}>{q.silentHours24h} of 24</dd></div>
                         </dl>
                         <p className="text-xs text-muted">Bots, Do-Not-Track and opted-out browsers are dropped before anything is stored, so a bot-filter rate and failed-ingest counts are not recorded here; ingest failures are written to the server log.</p>
                     </div>
@@ -413,15 +430,27 @@ export function PreviewsPanel() {
                             <p className="mt-2 text-xs text-muted">{totals} preview fetches. A platform with many previews and no visits suggests the card is shown but not clicked: check its image and title.</p>
                         </div>
                         <div>
-                            <h4 className="label mb-2">Most previewed links</h4>
-                            <ul className="space-y-1 text-sm">
-                                {data.pages.map((p) => (
-                                    <li key={p.path} className="flex items-center justify-between gap-3">
-                                        <span className="truncate font-mono text-xs">{p.path}</span>
-                                        <span className="font-mono text-xs tabular-nums text-ink-soft">{p.previews}</span>
-                                    </li>
-                                ))}
+                            <h4 className="label mb-2 flex items-center gap-2">Social card click-through <Info term="social card click-through" align="right" /></h4>
+                            <ul className="space-y-2">
+                                {data.pages.map((p) => {
+                                    const { pct, severity } = ctrSeverity(p.previews, p.visits);
+                                    const sev = SEVERITY_CLASSES[severity];
+                                    return (
+                                        <li key={p.path} className={`flex items-center gap-3 rounded-xl border bg-paper/60 p-2 ${sev.border}`}>
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img src={cardFor(p.path)} alt="" loading="lazy" width={120} height={63} className="h-[63px] w-[120px] shrink-0 rounded-md border border-rule bg-rule object-cover" />
+                                            <div className="min-w-0 flex-1">
+                                                <span className="block truncate font-mono text-xs">{p.path}</span>
+                                                <span className="mt-0.5 block text-xs text-muted tabular-nums">{p.previews} previews · {p.visits} visits</span>
+                                            </div>
+                                            <span className={`label shrink-0 rounded-full px-2 py-1 ${sev.chip}`} title={p.previews < 10 ? "Fewer than 10 previews: too few to judge" : `${sev.word} click-through`}>
+                                                {pct === null ? "–" : `${pct.toFixed(pct < 10 ? 1 : 0)}%`}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
                             </ul>
+                            <p className="mt-2 text-xs text-muted">Visits are sessions that arrived on the page from a social, messaging, community or reader-share link.</p>
                         </div>
                     </div>
                 );

@@ -177,7 +177,7 @@ export function DateRangePicker({ from, to, min, max, onApply, onClose }: DateRa
                                 isEdge ? "!bg-ink font-medium text-paper" : inMonth ? "text-ink" : "text-muted/60",
                                 !isEdge && !isOff ? "hover:bg-rule/60" : "",
                                 isOff ? "cursor-not-allowed opacity-30" : "",
-                                day === today && !isEdge ? "font-semibold text-signal" : ""
+                                day === today && !isEdge ? "font-semibold text-signal-text" : ""
                             ].join(" ")}
                         >
                             {Number(day.slice(8, 10))}

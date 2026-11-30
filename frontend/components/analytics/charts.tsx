@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { SEVERITY_CLASSES, trendSeverity } from "@/lib/analytics/severity";
 import { clockLabel, dateLabel, dateTimeLabel, type ClockMode, type Zone } from "@/lib/analytics/timezone";
+
+import { Info } from "./Info";
 
 interface KpiTileProps {
     label: string;
@@ -32,26 +35,27 @@ export function KpiTile({ label, value, previous, sparkline, suffix, sample }: K
     const numPrev = typeof previous === "number" ? previous : parseFloat(String(previous ?? "0").replace(/,/g, ""));
     const change = previous !== undefined ? pct(numValue, numPrev) : null;
     const small = (sample ?? Math.max(numValue, numPrev)) < SMALL_SAMPLE;
-    const up = change && !small && parseFloat(change.value) > 0;
-    const down = change && !small && parseFloat(change.value) < 0;
+    const percent = change && change.value !== "–" ? parseFloat(change.value) : null;
+    const up = percent !== null && !small && percent > 0;
+    const down = percent !== null && !small && percent < 0;
+    const severity = trendSeverity(percent, small);
+    const sev = SEVERITY_CLASSES[severity];
 
     return (
-        <div className="flex flex-col gap-2 rounded-2xl border border-rule bg-surface p-5">
-            <span className="label">{label}</span>
+        <div className="group relative flex flex-col gap-2 rounded-2xl border border-rule bg-surface p-5 transition-colors hover:border-ink/40">
+            <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 rounded-t-2xl ${sev.bar}`} />
+            <span className="label flex items-center gap-2">{label}<Info term={label} /></span>
             <div className="flex items-end justify-between gap-2">
-                <span className="font-display text-3xl leading-none tabular-nums">
+                <span className="font-display text-[2rem] leading-none tabular-nums">
                     {typeof value === "number" ? value.toLocaleString() : value}
                     {suffix && <span className="ml-1 text-lg text-muted">{suffix}</span>}
                 </span>
                 {change && change.value !== "–" && (
                     <span
                         title={small ? `Small sample: fewer than ${SMALL_SAMPLE} events, so this change is mostly noise` : undefined}
-                        className={`label rounded-full px-2 py-0.5 ${up ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                                : down ? "bg-signal/10 text-signal"
-                                    : "bg-rule text-muted"
-                            }`}
+                        className={`label rounded-full px-2 py-0.5 ${sev.chip}`}
                     >
-                        {change.value}{small ? " *" : ""}
+                        <span aria-hidden="true">{up ? "▲ " : down ? "▼ " : ""}</span>{change.value}{small ? " *" : ""}
                     </span>
                 )}
             </div>
@@ -69,7 +73,7 @@ interface SparklineProps {
     height?: number;
 }
 
-export function Sparkline({ data, width = 120, height = 32 }: SparklineProps) {
+export function Sparkline({ data, width = 160, height = 40 }: SparklineProps) {
     const min = Math.min(...data);
     const max = Math.max(...data);
     const range = max - min || 1;
@@ -79,22 +83,25 @@ export function Sparkline({ data, width = 120, height = 32 }: SparklineProps) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
 
+    const last = pts[pts.length - 1].split(",");
     return (
         <svg
-            width={width}
-            height={height}
             viewBox={`0 0 ${width} ${height}`}
+            preserveAspectRatio="none"
             aria-hidden="true"
-            className="mt-1 opacity-60"
+            className="mt-1 h-10 w-full overflow-visible"
         >
+            <polygon points={`0,${height} ${pts.join(" ")} ${width},${height}`} fill="rgb(var(--signal) / 0.12)" />
             <polyline
                 points={pts.join(" ")}
                 fill="none"
                 stroke="rgb(var(--signal))"
-                strokeWidth="1.5"
+                strokeWidth="1.75"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
             />
+            <circle cx={last[0]} cy={last[1]} r="2.5" fill="rgb(var(--signal))" vectorEffect="non-scaling-stroke" />
         </svg>
     );
 }
@@ -138,11 +145,11 @@ export function BarList({ items, valueLabel = "Views" }: BarListProps) {
             </table>
             </div>
             <div aria-hidden="true" className="flex flex-col gap-1.5">
-                {items.map((item) => (
+                {items.map((item, index) => (
                     <div key={item.label} className="flex items-center gap-3 text-sm">
-                        <div className="relative h-6 flex-1 overflow-hidden rounded-sm bg-rule/50">
+                        <div className="relative h-7 flex-1 overflow-hidden rounded-md bg-rule/40">
                             <div
-                                className="absolute left-0 top-0 h-full rounded-sm bg-signal/20 transition-all duration-500 motion-reduce:transition-none"
+                                className={`absolute left-0 top-0 h-full rounded-md transition-all duration-500 motion-reduce:transition-none ${index === 0 ? "bg-signal/40" : "bg-ink/15"}`}
                                 style={{ width: `${(item.value / max) * 100}%` }}
                             />
                             <span className="absolute inset-y-0 left-2 flex items-center truncate text-xs text-ink">
@@ -150,7 +157,7 @@ export function BarList({ items, valueLabel = "Views" }: BarListProps) {
                                 {item.sublabel && <span className="ml-1 text-muted">· {item.sublabel}</span>}
                             </span>
                         </div>
-                        <span className="w-12 text-right font-mono text-xs tabular-nums text-ink-soft">
+                        <span className="w-14 text-right font-sans text-xs font-semibold tabular-nums text-ink-soft">
                             {item.value.toLocaleString()}
                         </span>
                     </div>
@@ -415,14 +422,14 @@ export function LineChart({ data, granularity = "day", zone = "UTC", clock = "24
                     >
                         <p className="font-medium text-ink">{fullLabel(hovered.t, granularity, zone, clock)}</p>
                         <p className="text-ink-soft">
-                            <span className="text-signal">●</span> {hovered.views.toLocaleString()} views
+                            <span className="text-signal-text">●</span> {hovered.views.toLocaleString()} views
                         </p>
                         <p className="text-ink-soft">
                             <span className="text-muted">●</span> {hovered.visitors.toLocaleString()} visitors
                         </p>
                         {compared && hover !== null && compared[hover] && (
                             <p className="text-ink-soft">
-                                <span className="text-signal opacity-60">○</span> {compared[hover].views.toLocaleString()} views before
+                                <span className="text-signal-text opacity-60">○</span> {compared[hover].views.toLocaleString()} views before
                             </p>
                         )}
                         {markerAt.filter((m) => m.i === hover).map((m) => (

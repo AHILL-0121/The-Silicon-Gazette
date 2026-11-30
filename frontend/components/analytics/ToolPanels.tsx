@@ -161,7 +161,7 @@ export function CustomMetrics() {
                             <div className="flex items-start justify-between gap-2">
                                 <span className="label">{m.name}</span>
                                 <button type="button" onClick={() => save(metrics.filter((x) => x.id !== m.id))} aria-label={`Remove ${m.name}`}
-                                    className="text-xs text-muted hover:text-signal">✕</button>
+                                    className="text-xs text-muted hover:text-signal-text">✕</button>
                             </div>
                             <p className="mt-2 font-display text-3xl tabular-nums">{format(m, current.data?.counts)}</p>
                             <p className="mt-1 text-xs text-muted">
@@ -361,7 +361,7 @@ export function AiTools() {
                 </div>
                 <p className="text-xs text-muted">Gemini only picks one of seven ready-made queries (stories, traffic by day, sources, countries, editions, busiest hours, totals) and fills in dates and filters. It never writes SQL.</p>
             </form>
-            {error && <p role="alert" className="text-sm text-signal">{error}</p>}
+            {error && <p role="alert" className="text-sm text-signal-text">{error}</p>}
             {answer && (
                 <div className="space-y-3 rounded-xl border border-rule bg-paper p-4">
                     <h4 className="font-display text-lg">{answer.title}</h4>

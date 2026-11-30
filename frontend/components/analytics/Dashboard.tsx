@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { hasOptOut, setOptOut } from "@/lib/analytics/client";
+import { SEVERITY_CLASSES, usageSeverity } from "@/lib/analytics/severity";
 import { previousRange } from "@/lib/analytics/range";
 import type { ClockMode, Zone } from "@/lib/analytics/timezone";
 import {
@@ -56,6 +57,8 @@ import {
     PreviewsPanel,
     QualityPanel
 } from "./InsightPanels";
+import { GlanceStrip } from "./Glance";
+import { EditionLeaderboard } from "./Leaderboard";
 import { LinkBuilder, SourcesSection, type SourcesData } from "./Sources";
 import { AiTools, CustomMetrics, EventExplorer, StoryDrilldown } from "./ToolPanels";
 import { DashContext, Panel, Stat, SubHeading, qs, useApi, useDash, type DashContextValue } from "./ui";
@@ -190,7 +193,7 @@ function SectionSkeleton({ rows = 5 }: { rows?: number }) {
 function CardError({ onRetry }: { onRetry: () => void }) {
     return (
         <div className="flex flex-col items-start gap-3 rounded-2xl border border-signal/30 bg-signal/5 p-5">
-            <p className="text-sm text-signal">Failed to load.</p>
+            <p className="text-sm text-signal-text">Failed to load.</p>
             <button type="button" onClick={onRetry} className="label rounded-full border border-rule px-3 py-1 text-ink-soft transition-colors hover:text-ink">Retry</button>
         </div>
     );
@@ -199,7 +202,7 @@ function CardError({ onRetry }: { onRetry: () => void }) {
 /** Quiet inner card for a group of related charts inside a panel. */
 function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
     return (
-        <div className="rounded-xl border border-rule p-4">
+        <div className="rounded-xl border border-rule bg-paper/60 p-4">
             <SubHeading note={note}>{title}</SubHeading>
             {children}
         </div>
@@ -231,18 +234,31 @@ interface DashboardProps {
 const SECTIONS: SectionLink[] = [
     { id: "overview", label: "Overview" },
     { id: "traffic", label: "Traffic" },
-    { id: "visitors", label: "Visitors" },
-    { id: "timing", label: "Timing" },
     { id: "editions", label: "Editions" },
     { id: "stories", label: "Stories" },
-    { id: "sources", label: "Sources" },
-    { id: "audience", label: "Audience" },
+    { id: "timing", label: "Timing" },
     { id: "behavior", label: "Behavior" },
+    { id: "sources", label: "Sources" },
+    { id: "visitors", label: "Visitors" },
+    { id: "audience", label: "Audience" },
     { id: "health", label: "Health" },
     { id: "production", label: "Production" },
     { id: "tools", label: "Tools" },
     { id: "export", label: "Export" }
 ];
+
+/** A named group of panels, so the page reads as four short chapters instead of one long list. */
+function ZoneHeading({ number, title, blurb }: { number: string; title: string; blurb: string }) {
+    return (
+        <div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-2 pt-8">
+            <h2 className="flex items-baseline gap-3 font-display text-3xl">
+                <span aria-hidden="true" className="font-sans text-sm font-bold tracking-[0.06em] text-signal-text">{number}</span>
+                {title}
+            </h2>
+            <p className="hidden text-sm text-muted sm:block">{blurb}</p>
+        </div>
+    );
+}
 
 export function Dashboard({ token, onLogout }: DashboardProps) {
     const [view, setView] = useState<ViewState>(initialView);
@@ -518,10 +534,13 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                     <div className="page-x pt-3">
                         <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
                             <div className="flex items-center gap-3">
-                                <h1 className="font-display text-2xl">Analytics</h1>
+                                <h1 className="flex items-baseline gap-3">
+                                    <span className="font-nameplate text-[1.75rem] leading-none">The Silicon Gazette</span>
+                                    <span className="label rounded-full bg-signal px-2.5 py-1 text-signal-ink">Analytics</span>
+                                </h1>
                                 {live !== null && (
-                                    <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
-                                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" aria-hidden="true" />
+                                    <span className="flex items-center gap-1.5 rounded-full border border-rule px-2.5 py-1 text-xs font-medium text-ink">
+                                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal motion-reduce:animate-none" aria-hidden="true" />
                                         {live.activeSessions} reading now
                                     </span>
                                 )}
@@ -578,6 +597,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                     <section id="overview" aria-label="Key metrics" className="scroll-mt-44 space-y-4 sm:scroll-mt-28">
                         <AlertsBanner storageWarning={storageWarning} />
                         <FilterNotice filters={filters} />
+                        <GlanceStrip liveNow={live?.activeSessions ?? null} />
                         <h2 className="sr-only">Key metrics</h2>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                             {summaryLoading && !cur ? (
@@ -605,6 +625,8 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                         )}
                     </section>
 
+                    <ZoneHeading number="I" title="Pulse" blurb="How the paper is doing, right now and over time" />
+
                     <Panel id="traffic" title="Traffic" subtitle={`${formatRange(from, to)} · ${timeseriesGranularity === "hour" ? `by the hour, shown in ${zone}` : timeseriesGranularity === "week" ? "by the week (UTC days)" : "by the day (UTC days)"}`}
                         actions={
                             <button type="button" onClick={() => patch({ compare: !compare })} aria-pressed={compare}
@@ -621,16 +643,10 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                         <AnnotationsPanel onChange={() => setNotesVersion((v) => v + 1)} />
                     </Panel>
 
-                    <Panel id="visitors" title="Visitors" subtitle="Who came, from where, on what device">
-                        <VisitorsSection token={token} from={from} to={to} zone={zone} clock={clock} onUnauthorized={onUnauthorized} />
-                    </Panel>
-
-                    <Panel id="timing" title="Timing" subtitle="When readers show up, and which days were unusual">
-                        <div><SubHeading note="Page views by weekday and hour. Use it to pick when to publish.">Busiest hours</SubHeading><HeatmapPanel /></div>
-                        <div><SubHeading note="Each day compared with the same weekday over the previous 8 weeks.">Unusual days</SubHeading><AnomaliesPanel /></div>
-                    </Panel>
+                    <ZoneHeading number="II" title="Content" blurb="Which editions and stories earn their place" />
 
                     <Panel id="editions" title="Editions" subtitle="How each edition performed, how long it lives, and how it was produced">
+                        <div><SubHeading note="Ranked by views in this range, with the move since the previous period.">Edition leaderboard</SubHeading><EditionLeaderboard /></div>
                         <div><SubHeading>Edition performance</SubHeading><EditionsPanel /></div>
                         <div><SubHeading note="Views by hours since the edition was generated: how long an edition stays alive.">Publish to peak</SubHeading><PeakPanel /></div>
                         <div><SubHeading note="The last 30 editions: model, speed, how many stories and sources, and early readership.">Pipeline health</SubHeading><PipelinePanel /></div>
@@ -646,18 +662,9 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                         <div><SubHeading note="Scroll depth, shares and sources for one story.">Story drill-down</SubHeading><StoryDrilldown slug={story} onSlug={(slug) => patch({ story: slug })} /></div>
                     </Panel>
 
-                    <Panel id="sources" title="Sources" subtitle="Where sessions came from: tagged links first, then the referring site, then the in-app browser. A session counts for the source of its first page view.">
-                        {sourcesError ? <CardError onRetry={loadAll} /> : sources ? <SourcesSection data={sources} /> : <SectionSkeleton rows={6} />}
-                        <div><SubHeading note="Chat apps fetch a preview card when a link is pasted. Many previews with few visits means the card is shown but not clicked.">Link previews vs visits</SubHeading><PreviewsPanel /></div>
-                        <div><SubHeading note="Clicks and impressions from Google, through a read-only service account.">Search Console</SubHeading><SearchConsolePanel /></div>
-                        <div className="border-t border-rule pt-5"><SubHeading>Link builder</SubHeading><LinkBuilder /></div>
-                    </Panel>
-
-                    <Panel id="audience" title="Audience">
-                        <div className="grid gap-6 md:grid-cols-2">
-                            <Card title="Countries">{topList("countries", 4)}</Card>
-                            <Card title="Devices">{topList("devices", 3)}</Card>
-                        </div>
+                    <Panel id="timing" title="Timing" subtitle="When readers show up, and which days were unusual">
+                        <div><SubHeading note="Page views by weekday and hour. Use it to pick when to publish.">Busiest hours</SubHeading><HeatmapPanel /></div>
+                        <div><SubHeading note="Each day compared with the same weekday over the previous 8 weeks.">Unusual days</SubHeading><AnomaliesPanel /></div>
                     </Panel>
 
                     <Panel id="behavior" title="Behavior" subtitle="What readers do on the site">
@@ -682,6 +689,28 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                         <div><SubHeading note="The most common routes between page types, and where sessions end.">Navigation paths</SubHeading><NavPanel /></div>
                     </Panel>
 
+                    <ZoneHeading number="III" title="Readers" blurb="Where they come from and who they are" />
+
+                    <Panel id="sources" title="Sources" subtitle="Where sessions came from: tagged links first, then the referring site, then the in-app browser. A session counts for the source of its first page view.">
+                        {sourcesError ? <CardError onRetry={loadAll} /> : sources ? <SourcesSection data={sources} /> : <SectionSkeleton rows={6} />}
+                        <div><SubHeading note="Chat apps fetch a preview card when a link is pasted. Many previews with few visits means the card is shown but not clicked.">Link previews vs visits</SubHeading><PreviewsPanel /></div>
+                        <div><SubHeading note="Clicks and impressions from Google, through a read-only service account.">Search Console</SubHeading><SearchConsolePanel /></div>
+                        <div className="border-t border-rule pt-5"><SubHeading>Link builder</SubHeading><LinkBuilder /></div>
+                    </Panel>
+
+                    <Panel id="visitors" title="Visitors" subtitle="Who came, from where, on what device">
+                        <VisitorsSection token={token} from={from} to={to} zone={zone} clock={clock} onUnauthorized={onUnauthorized} />
+                    </Panel>
+
+                    <Panel id="audience" title="Audience">
+                        <div className="grid gap-6 md:grid-cols-2">
+                            <Card title="Countries">{topList("countries", 4)}</Card>
+                            <Card title="Devices">{topList("devices", 3)}</Card>
+                        </div>
+                    </Panel>
+
+                    <ZoneHeading number="IV" title="Operations" blurb="Whether everything behind the paper works" />
+
                     <Panel id="health" title="Health" subtitle="Is tracking working, what is broken, what is live">
                         {live && live.topPaths.length > 0 && (
                             <Card title="Live now"><BarList items={live.topPaths.map((p) => ({ label: p.path, value: p.sessions }))} valueLabel="Sessions" /></Card>
@@ -701,7 +730,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                                 <h4 className="label mb-2">Database storage</h4>
                                 {storageError ? <CardError onRetry={loadAll} /> : storage ? (
                                     <>
-                                        <p className={`text-sm ${storage.warning ? "text-signal" : "text-ink-soft"}`}>
+                                        <p className={`text-sm font-medium ${SEVERITY_CLASSES[usageSeverity(storage.usedPct)].text}`}>
                                             {formatBytes(storage.databaseBytes)} of {formatBytes(storage.limitBytes)} ({storage.usedPct}%){storage.warning && " · over 80% of the plan limit"}
                                         </p>
                                         <p className="mt-1 text-xs text-muted">Events {formatBytes(storage.eventsBytes)} (~{storage.eventRows.toLocaleString()} rows) · rollups {formatBytes(storage.rollupBytes)}</p>
@@ -739,7 +768,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                                 {exporting === "backup" ? "Preparing…" : "↓ Full backup (all tables)"}
                             </button>
                         </div>
-                        {exportError && <p role="alert" className="text-sm text-signal">{exportError}</p>}
+                        {exportError && <p role="alert" className="text-sm text-signal-text">{exportError}</p>}
                         <p className="text-xs text-muted">
                             The full backup ignores the date range: every raw event and every daily rollup, as one newline-delimited JSON file, so the analytics are not locked to this database.
                         </p>
