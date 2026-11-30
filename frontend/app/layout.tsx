@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Newsreader } from "next/font/google";
+import { Geist_Mono, Libre_Caslon_Text, Libre_Franklin, Source_Serif_4, UnifrakturCook } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { BackToTop } from "@/components/BackToTop";
@@ -16,16 +16,25 @@ import { THEME_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no render-blocking third-party CSS.
-const display = Instrument_Serif({
-  weight: "400",
+// Nameplate: blackletter, used only for the masthead wordmarks.
+const nameplate = UnifrakturCook({
+  weight: "700",
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-nameplate"
+});
+
+// Headlines: Libre Caslon Text Bold.
+const display = Libre_Caslon_Text({
+  weight: ["400", "700"],
   style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display"
 });
 
-// Newsreader has an optical-size axis tuned for long-form reading.
-const serif = Newsreader({
+// Reading text: Source Serif 4 has an optical-size axis tuned for long-form.
+const serif = Source_Serif_4({
   subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz"],
@@ -33,8 +42,9 @@ const serif = Newsreader({
   variable: "--font-serif"
 });
 
-const sans = Geist({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
-// Small labels only: not worth a preload request competing with the headline fonts.
+// Labels, navigation and buttons.
+const sans = Libre_Franklin({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
+// Repo cards only: not worth a preload request competing with the headline fonts.
 const mono = Geist_Mono({ subsets: ["latin"], display: "swap", variable: "--font-mono", preload: false });
 
 export const metadata: Metadata = {
@@ -58,7 +68,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f0e7"
+  themeColor: "#0a0a0a"
 };
 
 
@@ -66,8 +76,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      data-theme="light"
-      className={`${display.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}
+      data-theme="dark"
+      className={`${nameplate.variable} ${display.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

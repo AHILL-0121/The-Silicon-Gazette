@@ -15,9 +15,17 @@ const config: Config = {
         muted: token("muted"),
         rule: token("rule"),
         signal: token("signal"),
-        "signal-ink": token("signal-ink")
+        "signal-text": token("signal-text"),
+        "signal-ink": token("signal-ink"),
+        ok: token("ok"),
+        "ok-text": token("ok-text"),
+        watch: token("watch"),
+        "watch-text": token("watch-text"),
+        warn: token("warn"),
+        "warn-text": token("warn-text")
       },
       fontFamily: {
+        nameplate: ["var(--font-nameplate)", "\"Old English Text MT\"", "serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
         serif: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
@@ -28,7 +36,7 @@ const config: Config = {
         measure: "42rem"
       },
       letterSpacing: {
-        label: "0.14em"
+        label: "0.08em"
       },
       keyframes: {
         marquee: {

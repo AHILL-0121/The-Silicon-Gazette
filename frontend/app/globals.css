@@ -3,34 +3,52 @@
 @tailwind utilities;
 
 /*
- * Palette. Every text pairing is at least WCAG AA (4.5:1):
- * light  ink 16.2 · soft 10.3 · muted 5.2 · signal 4.9 on paper
- * dark   ink 16.0 · soft 10.4 · muted 6.7 · signal 7.1 on paper
+ * Palette: Jet Black #0A0A0A · Smokey Grey #6B6B6B · Cherry Red #D2042D.
+ * Dark is the default. Text pairings are at least WCAG AA (4.5:1):
+ * dark   ink 17.9 · soft 10.6 · muted 5.7 · signal-text 6.1 on paper
+ * light  ink 17.0 · soft 9.1  · muted 5.0 · signal-text 5.4 on paper
+ * `signal` is for fills (buttons, bars, dots); `signal-text` is the same red
+ * lifted for small text on black.
  */
 @layer base {
   :root {
-    --paper: 244 240 231;
-    --surface: 251 249 244;
-    --ink: 22 20 16;
-    --ink-soft: 60 56 48;
-    --muted: 106 100 88;
-    --rule: 216 208 193;
-    --signal: 196 50 16;
+    --paper: 10 10 10;
+    --surface: 20 20 20;
+    --ink: 238 237 237;
+    --ink-soft: 189 186 186;
+    --muted: 140 138 138;
+    --rule: 43 43 43;
+    --signal: 210 4 45;
+    --signal-text: 255 77 106;
     --signal-ink: 255 255 255;
+    /* Severity scale for metrics: green good, yellow watch, orange worse, cherry red bad. */
+    --ok: 34 197 94;
+    --ok-text: 74 222 128;
+    --watch: 234 179 8;
+    --watch-text: 250 204 21;
+    --warn: 249 115 22;
+    --warn-text: 251 146 60;
     --header-h: 3.5rem;
-    color-scheme: light;
+    color-scheme: dark;
   }
 
-  :root[data-theme="dark"] {
-    --paper: 14 13 11;
-    --surface: 26 24 21;
-    --ink: 238 233 222;
-    --ink-soft: 196 189 175;
-    --muted: 158 151 136;
-    --rule: 48 45 39;
-    --signal: 255 112 72;
-    --signal-ink: 14 13 11;
-    color-scheme: dark;
+  :root[data-theme="light"] {
+    --paper: 236 235 235;
+    --surface: 246 245 245;
+    --ink: 10 10 10;
+    --ink-soft: 61 59 59;
+    --muted: 95 93 93;
+    --rule: 207 204 204;
+    --signal: 210 4 45;
+    --signal-text: 194 3 41;
+    --signal-ink: 255 255 255;
+    --ok: 22 163 74;
+    --ok-text: 21 128 61;
+    --watch: 202 138 4;
+    --watch-text: 133 77 14;
+    --warn: 234 88 12;
+    --warn-text: 180 60 8;
+    color-scheme: light;
   }
 
   html {
@@ -45,11 +63,12 @@
   }
 
   ::selection {
-    background: rgb(var(--signal) / 0.22);
+    background: rgb(var(--signal));
+    color: rgb(var(--signal-ink));
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--signal));
+    outline: 2px solid rgb(var(--signal-text));
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -66,15 +85,15 @@
 
   /* Small uppercase labels: 11px minimum (A11Y-02). */
   .label {
-    @apply font-mono text-[0.6875rem] uppercase leading-none tracking-label text-muted;
+    @apply font-sans text-[0.6875rem] font-semibold uppercase leading-none tracking-label text-muted;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-rule px-2.5 py-1 font-mono text-[0.6875rem] uppercase leading-none tracking-label text-ink-soft;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-rule px-2.5 py-1 font-sans text-xs font-semibold leading-none tracking-[0.01em] text-ink-soft;
   }
 
   .chip-signal {
-    @apply border-signal/40 text-signal;
+    @apply border-signal/50 bg-signal/10 text-signal-text;
   }
 
   .rule-double {
@@ -117,7 +136,7 @@
     transition: opacity 0.3s ease;
     background: radial-gradient(
       420px circle at var(--mx, 50%) var(--my, 50%),
-      rgb(var(--signal) / 0.09),
+      rgb(var(--signal) / 0.14),
       transparent 60%
     );
   }
@@ -129,10 +148,13 @@
   .drop-cap::first-letter {
     float: left;
     font-family: var(--font-display), Georgia, serif;
-    font-size: 4.6em;
-    line-height: 0.8;
-    padding: 0.08em 0.1em 0 0;
-    color: rgb(var(--signal));
+    font-weight: 700;
+    font-size: 3.3em;
+    line-height: 1;
+    margin: 0.06em 0.12em 0 0;
+    padding: 0.06em 0.14em 0.02em;
+    background: rgb(var(--signal));
+    color: rgb(var(--signal-ink));
   }
 
   .dotted-bg {
@@ -200,6 +222,12 @@
 }
 
 @layer utilities {
+  /* Headlines are Libre Caslon Text Bold. */
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

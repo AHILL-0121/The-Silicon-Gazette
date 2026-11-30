@@ -37,10 +37,10 @@ function SectionHeader({ number, id, title, kicker, count }: { number: string; i
       <div data-anim="rule" className="h-px bg-ink" aria-hidden="true" />
       <div className="grid gap-4 pt-5 md:grid-cols-[1fr_minmax(0,24rem)] md:items-end">
         <div className="flex items-baseline gap-4">
-          <span className="font-mono text-sm text-signal" aria-hidden="true">
+          <span className="font-sans text-sm font-bold tracking-[0.06em] text-signal-text" aria-hidden="true">
             §{number}
           </span>
-          <h2 id={id} aria-label={title} data-anim="words" className="font-display text-[clamp(2.5rem,5.5vw,4.5rem)] leading-[0.9]">
+          <h2 id={id} aria-label={title} data-anim="words" className="font-display text-[clamp(2.2rem,4.5vw,3.75rem)] leading-none">
             <SplitWords text={title} />
           </h2>
         </div>
@@ -115,7 +115,7 @@ export function EditionPage({ edition, view, previousDate, nextDate }: EditionPa
                 <h2
                   id="lead-title"
                   aria-label={lead.title}
-                  className="mt-6 font-display text-[clamp(2.6rem,6.2vw,5.75rem)] leading-[0.95] tracking-[-0.015em]"
+                  className="mt-6 font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-[1.04] tracking-[-0.02em]"
                 >
                   <RiseText text={lead.title} baseDelayMs={350} />
                 </h2>
@@ -157,21 +157,21 @@ export function EditionPage({ edition, view, previousDate, nextDate }: EditionPa
                 <ol className="divide-y divide-rule">
                   {briefing.map((story, index) => (
                     <li key={story.slug} data-reveal className="group relative flex gap-4 py-5">
-                      <span className="font-display text-4xl leading-none text-rule transition-colors group-hover:text-signal" aria-hidden="true">
+                      <span className="font-display text-[2rem] leading-none text-rule transition-colors group-hover:text-signal-text" aria-hidden="true">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span>
                         <span className="label">{CATEGORY_LABELS[story.category]}</span>
-                        <Link href={story.href} className="stretched-link mt-1.5 block font-display text-[1.45rem] leading-tight group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+                        <Link href={story.href} className="stretched-link mt-1.5 block font-display text-[1.2rem] leading-[1.22] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
                           {story.headline}
                         </Link>
-                        <span className="label mt-2 block">{story.readMinutes} min read</span>
+                        <span className="label mt-2 block text-[0.8125rem] font-medium normal-case tracking-normal">{story.readMinutes} min read</span>
                       </span>
                     </li>
                   ))}
                 </ol>
-                <a href="#brief" className="mt-4 block rounded-2xl bg-ink p-5 text-paper transition-transform hover:-translate-y-0.5">
-                  <span className="label text-paper/60">Market brief</span>
+                <a href="#brief" className="mt-4 block rounded-2xl bg-signal p-5 text-signal-ink transition-transform hover:-translate-y-0.5">
+                  <span className="label text-signal-ink/75">Market brief</span>
                   <span className="mt-2 block font-serif text-lg leading-snug">{view.marketBrief}</span>
                 </a>
               </aside>
@@ -209,25 +209,25 @@ export function EditionPage({ edition, view, previousDate, nextDate }: EditionPa
         </SpotlightArea>
 
         <section id="brief" tabIndex={-1} aria-labelledby="brief-title" className="page-x py-14 focus:outline-none">
-          <div data-parallax-root className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-12 text-paper sm:px-12 sm:py-16">
+          <div data-parallax-root className="relative overflow-hidden rounded-[2rem] bg-signal px-6 py-12 text-signal-ink sm:px-12 sm:py-16">
             <div
               data-anim="parallax"
               data-speed="1.6"
               data-start="top bottom"
-              className="pointer-events-none absolute -right-24 -top-40 h-80 w-80 rounded-full bg-signal/30 blur-3xl"
+              className="pointer-events-none absolute -right-24 -top-40 h-80 w-80 rounded-full bg-paper/40 blur-3xl"
               aria-hidden="true"
             />
-            <h2 id="brief-title" className="label text-paper/60">
+            <h2 id="brief-title" className="label text-signal-ink/75">
               Market brief
             </h2>
             <p
               aria-label={`“${view.marketBrief}”`}
               data-anim="scrub-words"
-              className="relative mt-5 max-w-5xl font-display text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.02] text-balance"
+              className="relative mt-5 max-w-5xl font-display text-[clamp(1.8rem,3.8vw,3.1rem)] leading-[1.12] text-balance"
             >
               <SplitWords text={`“${view.marketBrief}”`} />
             </p>
-            <dl className="relative mt-10 grid grid-cols-2 gap-6 border-t border-paper/15 pt-6 sm:grid-cols-4">
+            <dl className="relative mt-10 grid grid-cols-2 gap-6 border-t border-signal-ink/30 pt-6 sm:grid-cols-4">
               {(
                 [
                   ["Issue", "No. ", edition.issue_num, ""],
@@ -237,8 +237,8 @@ export function EditionPage({ edition, view, previousDate, nextDate }: EditionPa
                 ] as const
               ).map(([term, prefix, count, suffix]) => (
                 <div key={term}>
-                  <dt className="label text-paper/60">{term}</dt>
-                  <dd className="mt-2 font-display text-3xl tabular-nums">
+                  <dt className="label text-signal-ink/75">{term}</dt>
+                  <dd className="mt-2 font-display text-[1.6rem] tabular-nums">
                     {prefix}
                     {count !== null && (
                       <span data-anim="count" data-value={count}>

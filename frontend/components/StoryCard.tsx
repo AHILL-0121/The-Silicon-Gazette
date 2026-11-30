@@ -20,20 +20,20 @@ export function StoryCard({ story, variant = "standard", index }: StoryCardProps
     // CSS hover transition on transform.
     <div data-reveal className={variant === "feature" ? "md:col-span-2 lg:row-span-2" : undefined}>
       <article
-        className={`spotlight group flex h-full flex-col rounded-2xl border border-rule bg-surface p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-ink/40 hover:shadow-[0_18px_40px_-24px_rgb(var(--ink)/0.45)] focus-within:border-ink/40 sm:p-6 ${feature ? "md:p-8" : ""
+        className={`spotlight group flex h-full flex-col rounded-2xl border border-rule bg-surface p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-signal/70 hover:shadow-[0_18px_40px_-24px_rgb(var(--signal))] focus-within:border-signal/70 sm:p-6 ${feature ? "md:p-8" : ""
           }`}
       >
         <div className="flex items-center justify-between gap-3">
           <span className="chip">{CATEGORY_LABELS[story.category]}</span>
           {typeof index === "number" && (
-            <span className="font-mono text-xs text-muted" aria-hidden="true">
+            <span className="font-sans text-xs font-semibold text-muted" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}
             </span>
           )}
         </div>
 
         <h3
-          className={`mt-4 font-display leading-[1.02] text-balance ${feature ? "text-[clamp(2rem,3.6vw,3.25rem)]" : "text-[1.75rem]"
+          className={`mt-4 font-display text-balance ${feature ? "text-[clamp(1.8rem,3vw,2.75rem)] leading-[1.08]" : "text-[1.5rem] leading-[1.12]"
             }`}
         >
           <Link
@@ -51,11 +51,11 @@ export function StoryCard({ story, variant = "standard", index }: StoryCardProps
           {feature ? story.paragraphs[0] ?? story.excerpt : story.excerpt}
         </p>
 
-        <p className="label mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-6">
+        <p className="label mt-auto flex text-[0.8125rem] font-medium normal-case tracking-normal flex-wrap items-center gap-x-2 gap-y-1 pt-6">
           <span className="text-ink-soft">{story.sourceLabel}</span>
           <span aria-hidden="true">·</span>
           <span>{story.readMinutes} min read</span>
-          <span aria-hidden="true" className="ml-auto text-base leading-none text-signal transition-transform duration-300 group-hover:translate-x-1">
+          <span aria-hidden="true" className="ml-auto text-base leading-none text-signal-text transition-transform duration-300 group-hover:translate-x-1">
             →
           </span>
         </p>

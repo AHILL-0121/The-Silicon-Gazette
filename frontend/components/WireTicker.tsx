@@ -91,11 +91,11 @@ export function WireTicker({ items }: { items: WireItem[] }) {
         className="flex shrink-0 items-center gap-3 pr-8"
         aria-hidden={copy === 1 || undefined}
       >
-        <span className="label text-signal">{item.kicker}</span>
+        <span className="label text-signal-text">{item.kicker}</span>
         <Link
           href={item.href}
           tabIndex={copy === 1 ? -1 : undefined}
-          className="whitespace-nowrap font-serif text-[1.05rem] text-ink hover:text-signal"
+          className="whitespace-nowrap font-serif text-[1.05rem] text-ink hover:text-signal-text"
         >
           {item.label}
         </Link>

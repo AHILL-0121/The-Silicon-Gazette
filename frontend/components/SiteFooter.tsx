@@ -10,8 +10,8 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-rule">
       <div className="page-x grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="font-display text-4xl leading-none">
-            The <em className="text-signal">Silicon</em> Gazette
+          <p className="font-nameplate text-[2.5rem] leading-none">
+            The Silicon Gazette
           </p>
           <p className="mt-3 max-w-sm font-serif text-lg italic text-ink-soft">All the code that&apos;s fit to print.</p>
           {/* Always the homepage, whichever page the footer is on. */}
@@ -113,7 +113,7 @@ function DevCredit() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${link.label} (opens in a new tab)`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-signal focus-visible:text-signal"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-signal-text focus-visible:text-signal-text"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
                 {link.icon}

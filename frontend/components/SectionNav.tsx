@@ -91,7 +91,7 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
             <span
               ref={indicatorRef}
               aria-hidden="true"
-              className="absolute left-0 top-2 h-[calc(100%-1rem)] rounded-full bg-ink opacity-0 transition-[transform,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="absolute left-0 top-2 h-[calc(100%-1rem)] rounded-full bg-signal opacity-0 transition-[transform,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
             {sections.map((section) => {
               const isActive = section.id === active;
@@ -113,12 +113,12 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
                       scrollToTarget(target, -110);
                       target.focus({ preventScroll: true });
                     }}
-                    className={`relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors duration-300 ${isActive ? "text-paper" : "text-ink-soft hover:text-ink"
+                    className={`relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors duration-300 ${isActive ? "text-signal-ink" : "text-ink-soft hover:text-ink"
                       }`}
                   >
                     {section.label}
                     {typeof section.count === "number" && (
-                      <span className={`font-mono text-[0.6875rem] ${isActive ? "text-paper/70" : "text-muted"}`}>
+                      <span className={`font-sans text-[0.6875rem] font-semibold ${isActive ? "text-signal-ink/75" : "text-muted"}`}>
                         {section.count}
                       </span>
                     )}

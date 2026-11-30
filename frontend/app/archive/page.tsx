@@ -101,9 +101,9 @@ export default async function ArchivePage({ searchParams }: { searchParams: Sear
         <header className="grid gap-6 pb-10 pt-12 sm:pt-16 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <p className="label">The Silicon Gazette · Vol. I</p>
-            <h1 aria-label="The Archive" className="mt-4 font-display text-[clamp(3.5rem,11vw,9rem)] leading-[0.85] tracking-[-0.02em]">
+            <h1 aria-label="The Archive" className="mt-4 font-display text-[clamp(2.8rem,9vw,7rem)] leading-none tracking-[-0.02em]">
               <RiseText text="The" />{" "}
-              <em className="text-signal">
+              <em className="text-signal-text">
                 <RiseText text="Archive" startIndex={1} baseDelayMs={60} />
               </em>
             </h1>

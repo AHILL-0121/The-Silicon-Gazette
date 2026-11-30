@@ -8,11 +8,7 @@ interface MastheadProps {
   readMinutes: number;
 }
 
-const WORDS: Array<{ text: string; accent?: boolean }> = [
-  { text: "The" },
-  { text: "Silicon", accent: true },
-  { text: "Gazette" }
-];
+const WORDS: Array<{ text: string }> = [{ text: "The" }, { text: "Silicon" }, { text: "Gazette" }];
 
 /** The broadsheet nameplate. Letters rise in one by one and the rules draw across. */
 export function Masthead({ id = "masthead", issueNumber, displayDate, storyCount, readMinutes }: MastheadProps) {
@@ -34,10 +30,10 @@ export function Masthead({ id = "masthead", issueNumber, displayDate, storyCount
         data-anim="parallax"
         data-speed="0.45"
         data-fade="0.2"
-        className="py-3 text-center font-display leading-[0.86] tracking-[-0.02em] text-[clamp(3.1rem,13.2vw,11.5rem)] sm:py-5"
+        className="py-3 text-center font-nameplate leading-none text-[clamp(2.8rem,11.5vw,9.5rem)] sm:py-5"
       >
         {WORDS.map((word, wordIndex) => (
-          <span key={word.text} aria-hidden="true" className={word.accent ? "italic text-signal" : undefined}>
+          <span key={word.text} aria-hidden="true">
             <span className="rise">
               {word.text.split("").map((letter) => (
                 <span key={letterIndex} style={{ "--i": letterIndex++ } as CSSProperties}>

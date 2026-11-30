@@ -62,8 +62,8 @@ export function SiteHeader({ entries, mastheadId, dateline }: SiteHeaderProps) {
             }`}
             tabIndex={showMark ? undefined : -1}
           >
-            <span className="whitespace-nowrap font-display text-[1.55rem] leading-none">
-              The <em className="text-signal">Silicon</em> Gazette
+            <span className="whitespace-nowrap font-nameplate text-[1.75rem] leading-none">
+              The Silicon Gazette
             </span>
             {dateline && <span className="label hidden truncate lg:inline">{dateline}</span>}
           </Link>
