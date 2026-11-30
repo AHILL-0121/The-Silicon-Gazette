@@ -27,7 +27,7 @@ lib/
   db.ts, schema.ts           Drizzle + Neon
   analytics/                 Events schema, ingestion, visitor hashing, owner sessions,
                              daily aggregation SQL (daily.ts), rollups, dashboard queries
-public/og-card.jpg           The social card every page shares (1200×630)
+app/og/                     Social cards drawn per edition and story (1200x630)
 scripts/                     verify-pipeline.ts, verify-redis.ts, verify-analytics.ts
 ```
 

@@ -150,7 +150,14 @@ async function edition(args: string[]): Promise<SlackMessage> {
       record.latency_ms !== null ? ` · ${(record.latency_ms / 1000).toFixed(1)} s` : ""
     }`
   ];
-  return message(`Edition · ${date}`, lines, note);
+  const reply = message(`Edition · ${date}`, lines, note);
+  // The day's social card, so the reply shows the front page at a glance.
+  reply.blocks?.splice(1, 0, {
+    type: "image",
+    image_url: absoluteUrl(`/og/${date}`),
+    alt_text: `The Silicon Gazette, ${formatDisplayDate(date)}: ${lead.title}`
+  });
+  return reply;
 }
 
 async function live(): Promise<SlackMessage> {

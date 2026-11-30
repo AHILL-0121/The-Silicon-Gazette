@@ -70,6 +70,6 @@ function recordPreview(request: NextRequest, event: NextFetchEvent): void {
 }
 
 export const config = {
-    // Pages only: no API routes, Next.js assets or files with an extension.
-    matcher: ["/((?!api/|_next/|.*\\.[a-zA-Z0-9]+$).*)"]
+    // Pages only: no API routes, social-card images, Next.js assets or files with an extension.
+    matcher: ["/((?!api/|og/|_next/|.*\\.[a-zA-Z0-9]+$).*)"]
 };

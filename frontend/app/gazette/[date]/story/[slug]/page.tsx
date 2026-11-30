@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { JsonLd } from "@/components/JsonLd";
 import { editionCommands } from "@/lib/commands";
 import { OPEN_GRAPH_DEFAULTS, twitterCard } from "@/lib/metadata";
+import { dynamicSocialImage } from "@/lib/site";
 import { storyGraph } from "@/lib/structured-data";
 import { formatDisplayDate } from "@/lib/date";
 import { CATEGORY_LABELS, excerpt, urlHost, type StoryView } from "@/lib/edition-view";
@@ -37,6 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical: story.href },
     openGraph: {
       ...OPEN_GRAPH_DEFAULTS,
+      images: [dynamicSocialImage(`/og/${date}/${slug}`, `${story.headline}. The Silicon Gazette.`)],
       type: "article",
       title: story.headline,
       description,
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: loaded.edition.generated_at,
       section: CATEGORY_LABELS[story.category]
     },
-    twitter: twitterCard(story.headline, description)
+    twitter: twitterCard(story.headline, description, `/og/${date}/${slug}`)
   };
 }
 
@@ -57,7 +59,7 @@ function StoryLinkCard({ story, direction }: { story: StoryView; direction: "Pre
       }`}
     >
       <span className="label">{direction === "Previous" ? "← Previous story" : "Next story →"}</span>
-      <span className="font-display text-2xl leading-tight text-balance group-hover:text-signal">{story.headline}</span>
+      <span className="font-display text-2xl leading-tight text-balance group-hover:text-signal-text">{story.headline}</span>
       <span className="label mt-auto">
         {CATEGORY_LABELS[story.category]} · {story.readMinutes} min
       </span>
@@ -114,7 +116,7 @@ export default async function StoryPage({ params }: PageProps) {
             <h1
               id="story-title"
               aria-label={story.headline}
-              className="mt-6 font-display text-[clamp(2.5rem,6.5vw,5.25rem)] leading-[0.95] tracking-[-0.015em] text-balance"
+              className="mt-6 font-display text-[clamp(2.2rem,5vw,4.25rem)] leading-[1.05] tracking-[-0.02em] text-balance"
             >
               <RiseText text={story.headline} baseDelayMs={120} />
             </h1>
@@ -180,14 +182,14 @@ export default async function StoryPage({ params }: PageProps) {
           <section aria-labelledby="related-title" className="page-x mt-16">
             <div className="mx-auto max-w-5xl">
               <div data-anim="rule" className="h-px bg-ink" aria-hidden="true" />
-              <h2 id="related-title" className="pt-5 font-display text-4xl">
+              <h2 id="related-title" className="pt-5 font-display text-3xl">
                 More from {section?.label}
               </h2>
               <ul className="mt-6 grid gap-6 md:grid-cols-3">
                 {related.map((item) => (
                   <li key={item.slug} data-reveal className="group relative">
                     <p className="label">{item.sourceLabel}</p>
-                    <Link href={item.href} className="stretched-link mt-2 block font-display text-2xl leading-tight group-hover:text-signal">
+                    <Link href={item.href} className="stretched-link mt-2 block font-display text-2xl leading-tight group-hover:text-signal-text">
                       {item.headline}
                     </Link>
                     <p className="mt-2 line-clamp-3 font-serif text-ink-soft">{item.excerpt}</p>

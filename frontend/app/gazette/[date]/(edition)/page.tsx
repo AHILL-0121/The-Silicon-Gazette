@@ -9,6 +9,7 @@ import { NAV_COMMANDS } from "@/lib/commands";
 import { compareEditionDate, formatDisplayDate, isValidEditionDate, toEditionDate } from "@/lib/date";
 import { buildEditionView, CATEGORY_LABELS, excerpt } from "@/lib/edition-view";
 import { OPEN_GRAPH_DEFAULTS, twitterCard } from "@/lib/metadata";
+import { dynamicSocialImage } from "@/lib/site";
 import { getEditionForPage, readAdjacentEditionDates, readEdition, readEditionView } from "@/lib/edition-service";
 import type { EditionRecord } from "@/lib/types";
 
@@ -48,6 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical: `/gazette/${date}` },
     openGraph: {
       ...OPEN_GRAPH_DEFAULTS,
+      images: [dynamicSocialImage(`/og/${date}`, `${socialTitle}. The Silicon Gazette, issue ${edition.issue_num}.`)],
       type: "article",
       title: socialTitle,
       description,
@@ -55,7 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: edition.generated_at,
       section: CATEGORY_LABELS[view.lead.category]
     },
-    twitter: twitterCard(socialTitle, description)
+    twitter: twitterCard(socialTitle, description, `/og/${date}`)
   };
 }
 

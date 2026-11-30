@@ -6,6 +6,11 @@ const nextConfig = {
 		unoptimized: true
 	},
 	poweredByHeader: false,
+	// The social-card routes read their fonts from disk at request time.
+	outputFileTracingIncludes: {
+		"/og/[date]": ["./assets/fonts/**"],
+		"/og/[date]/[slug]": ["./assets/fonts/**"]
+	},
 	async headers() {
 		return [
 			{
