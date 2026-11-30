@@ -21,6 +21,8 @@ export interface Story {
   category: Category;
   source: string;
   url?: string;
+  /** Section id (lib/sections.ts); older editions have none. */
+  section?: string;
 }
 
 export interface Repo {

@@ -29,6 +29,8 @@ interface GeminiOptions {
   json?: boolean;
   /** Model to use instead of GEMINI_MODEL. */
   model?: string;
+  /** What the usage row is recorded as; defaults to "analytics" when a system prompt is given. */
+  kind?: "generate" | "analytics";
 }
 
 async function generateGeminiResponse(prompt: string, maxTokens: number, options: GeminiOptions = {}): Promise<string> {
@@ -53,7 +55,7 @@ async function requestGemini(prompt: string, maxTokens: number, options: GeminiO
   // The key travels in a header, never in the URL, so it cannot leak through
   // request logs or error messages that echo the URL.
   const startedAt = Date.now();
-  const usageKind = options.system ? "analytics" : "generate";
+  const usageKind = options.kind ?? (options.system ? "analytics" : "generate");
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${options.model ?? GEMINI_MODEL}:generateContent`,
     {

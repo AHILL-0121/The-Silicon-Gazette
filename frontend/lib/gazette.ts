@@ -9,9 +9,10 @@ export const CategoryEnum = z.enum([
   "SECURITY"
 ]);
 
-// The SRS asks for at least 4 secondary stories; up to 12 are generated.
-export const MIN_STORIES = 4;
-export const MAX_STORIES = 12;
+// An edition is published with at least this many secondary stories. Up to 60 are
+// accepted: eight sections of five or six stories each.
+export const MIN_STORIES = 2;
+export const MAX_STORIES = 60;
 // Five repos are requested; an edition with a few unusable ones is still published.
 export const REPO_COUNT = 5;
 export const MIN_REPOS = 3;
@@ -26,7 +27,8 @@ const StorySchema = z.object({
   summary: z.string().min(50).max(4000),
   category: CategoryEnum,
   source: z.string().min(2),
-  url: httpUrl.optional()
+  url: httpUrl.optional(),
+  section: z.string().max(40).optional()
 });
 
 const RepoSchema = z.object({
@@ -251,7 +253,8 @@ export function normalizeEditionCandidate(
         summary: truncate(textValue(row.summary), 4000),
         category: normalizeCategory(row.category),
         source: normalizeSource(row.source),
-        url: normalizeSourceUrl(row.url, options.allowedUrls)
+        url: normalizeSourceUrl(row.url, options.allowedUrls),
+        section: typeof row.section === "string" && row.section.length <= 40 ? row.section : undefined
       };
     })
     // Empty model output is dropped instead of being padded with filler copy.

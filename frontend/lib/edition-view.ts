@@ -1,4 +1,5 @@
 import { dedupeStories, isSameStory, safeHttpUrl } from "./gazette";
+import { SECTION_DEFS, sectionIdFor } from "./sections";
 import { buildStorySlugs, legacySlug } from "./slugs";
 import type { Category, GazetteEdition, Headline, Repo, Story } from "./types";
 
@@ -39,13 +40,12 @@ export interface EditionView {
   totalReadMinutes: number;
 }
 
-const SECTION_DEFS: Array<Omit<SectionView, "stories">> = [
-  { id: "machine-intelligence", label: "Machine Intelligence", kicker: "Models, labs and the research frontier", categories: ["AI"] },
-  { id: "tech-platforms", label: "Tech & Platforms", kicker: "Products, platforms and the hardware beneath them", categories: ["TECH", "HARDWARE"] },
-  { id: "markets-funding", label: "Markets & Funding", kicker: "Capital, deals and momentum", categories: ["STARTUP"] },
-  { id: "open-source", label: "Open Source", kicker: "Community releases and the repo beat", categories: ["OPEN SOURCE"] },
-  { id: "security-policy", label: "Security & Policy", kicker: "Threats, privacy and governance", categories: ["SECURITY"] }
-];
+const SECTION_VIEWS: Array<Omit<SectionView, "stories">> = SECTION_DEFS.map((section) => ({
+  id: section.id,
+  label: section.label,
+  kicker: section.kicker,
+  categories: [section.category]
+}));
 
 const WORDS_PER_MINUTE = 230;
 
@@ -125,8 +125,6 @@ export function buildEditionView(content: GazetteEdition, date: string): Edition
     { headline: content.headline.title, summary: content.headline.body }
   );
 
-  const sectionFor = (category: Category) =>
-    SECTION_DEFS.find((section) => section.categories.includes(category))?.id ?? SECTION_DEFS[1].id;
 
   const stories: StoryView[] = unique.map(({ story, slug }) => {
     const paragraphs = splitParagraphs(story.summary);
@@ -139,11 +137,11 @@ export function buildEditionView(content: GazetteEdition, date: string): Edition
       readMinutes: readMinutes(story.summary),
       sourceLabel: cleanSourceLabel(story.source),
       sourceUrl: safeHttpUrl(story.url),
-      sectionId: sectionFor(story.category)
+      sectionId: sectionIdFor(story)
     };
   });
 
-  const sections = SECTION_DEFS.map((section) => ({
+  const sections = SECTION_VIEWS.map((section) => ({
     ...section,
     stories: stories.filter((story) => story.sectionId === section.id)
   })).filter((section) => section.stories.length > 0);

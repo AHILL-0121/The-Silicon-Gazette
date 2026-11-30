@@ -236,6 +236,15 @@ function keepSupportedSentences(text: string, evidence: EvidenceText): Filtered 
   return { text: paragraphs.join("\n\n"), removed };
 }
 
+/**
+ * Keeps the sentences of a drafted story that `sourceText` supports, with the
+ * same rules the final fact check applies, so a story acknowledged here is not
+ * cut again later.
+ */
+export function groundDraft(text: string, sourceText: string): { text: string; removed: number } {
+  return keepSupportedSentences(text, new EvidenceText(sourceText));
+}
+
 /** Page title without "[2026]" tags or a trailing " | Site Name". */
 export function sourceTitle(entry: EvidenceEntry): string {
   let title = foldText(entry.title).replace(/\s*\[\s*\d{4}\s*\]/g, "");

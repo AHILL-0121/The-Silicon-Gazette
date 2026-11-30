@@ -68,7 +68,8 @@ Open http://localhost:3000. It redirects to today's edition.
 All variables are listed with comments in [`frontend/.env.example`](./frontend/.env.example):
 
 - `GROQ_API_KEY`, `GROQ_API_KEYS` (optional extra keys), `GROQ_MODEL`, `GROQ_REASONING_EFFORT` (default `low`)
-- `GEMINI_API_KEY`, `GEMINI_MODEL`: fallback provider
+- `GEMINI_API_KEY`, `GEMINI_MODEL`: rescue writer (takes over a story a Groq key could not finish)
+- `PRINT_PER_SECTION`, `PRINT_MIN_SECTION`, `PRINT_MAX_TEXT_CHARS`, `PRINT_TPM`, `PRINT_BUDGET_MS`: the printing workflow (below). `PRINT_WORKFLOW=legacy` switches back to the old pipeline.
 - `TAVILY_API_KEY`
 - `DATABASE_URL`, `DATABASE_URL_UNPOOLED`: Neon. Without them the app uses an in-memory store.
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: rate limiting, the cross-instance generation lock, the daily budget and alert de-duplication. Anonymous generation **fails closed in production if Redis is unreachable**. Check the setup with `npx tsx scripts/verify-redis.ts`.
@@ -80,6 +81,20 @@ All variables are listed with comments in [`frontend/.env.example`](./frontend/.
 - `ANALYTICS_PASSWORD` (20+ random characters) and `ANALYTICS_SALT_SECRET` (`openssl rand -base64 32`): the `/analytics` login and the key for daily visitor hashes. Set both in Vercel for Production and Preview.
 - `NEON_STORAGE_LIMIT_MB` (default 512, the Free plan): used by the dashboard's storage report, which warns at 80%.
 - `NEXT_PUBLIC_ANALYTICS_DEV=1`: collect analytics under `npm run dev` (off by default).
+
+## How an edition is printed
+
+`lib/printing/` runs once a day (GitHub Actions, with a Vercel Cron backup):
+
+1. **Keys.** Every Groq key and the Gemini key are tested first; a rejected key is dropped.
+2. **Gather.** Each of the eight sections (`lib/sections.ts`) has its own feeds (`lib/printing/feeds.ts`).
+3. **Plan.** Code removes junk, repeats and duplicates, ranks what is left, and picks the top stories of each section. The best AI, tech or security story is the lead. The models never choose.
+4. **Split.** The stories are dealt equally across the working Groq keys (15 stories on 3 keys is 5 each).
+5. **Write.** One lane per key, side by side. Inside a lane, strictly one story at a time: fetch the full article, draft, check the draft against the article ("ack"), then the next. A site that blocks the fetch falls back to the feed snippet and a short story.
+6. **Rescue.** A story that fails twice, or the queue of a key that dies mid-run, goes to Gemini one story at a time.
+7. **Publish.** The stories are assembled and go through the same fact check and schema as before, then to the database. An edition needs a lead and at least 2 other stories.
+
+A stripped-down copy for experiments, with no database, is kept in `plan/workflow/` (not in git).
 
 ## Analytics
 

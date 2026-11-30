@@ -51,7 +51,7 @@ export const STORY_SECTIONS: Array<{ name: string; category: Category; count: nu
   { name: "Security & Privacy", category: "SECURITY", count: 2 }
 ];
 
-function getGroqApiKeys(): string[] {
+export function getGroqApiKeys(): string[] {
   const keys = new Set<string>();
   const primary = process.env.GROQ_API_KEY?.trim();
   if (primary) {
@@ -279,6 +279,45 @@ async function completeWithGroq(userPrompt: string, maxTokens: number): Promise<
   }
 
   throw lastError;
+}
+
+/**
+ * One chat completion on one specific key, with no failover or waiting: the
+ * printing workflow assigns each key its own stories and owns pacing and
+ * retries. Rate-limit and auth errors are thrown as the SDK raised them
+ * (`status` 429 / 401 / 403) so the caller can tell them apart.
+ */
+export async function completeWithGroqKey(
+  apiKey: string,
+  system: string,
+  userPrompt: string,
+  maxTokens: number
+): Promise<{ text: string; tokens: number }> {
+  const groq = new Groq({ apiKey, timeout: GROQ_TIMEOUT_MS, maxRetries: 0 });
+  const startedAt = Date.now();
+  const completion = await groq.chat.completions.create({
+    model: MODEL_NAME,
+    max_tokens: maxTokens,
+    temperature: 0.3,
+    // groq-sdk 0.7 predates this parameter; the API accepts it.
+    ...(reasoningOptions() as object),
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: userPrompt }
+    ]
+  });
+  await recordApiUsage({
+    provider: "groq",
+    model: MODEL_NAME,
+    kind: "generate",
+    promptTokens: completion.usage?.prompt_tokens,
+    completionTokens: completion.usage?.completion_tokens,
+    latencyMs: Date.now() - startedAt
+  });
+  return {
+    text: completion.choices[0]?.message?.content ?? "",
+    tokens: completion.usage?.total_tokens ?? Math.ceil((userPrompt.length + system.length) / 3.6) + maxTokens / 2
+  };
 }
 
 export async function generateGazette(

@@ -218,7 +218,7 @@ export function formatStars(count: number): string {
 }
 
 /** Repositories created in the last week, most starred first: what is breaking out. */
-async function fetchGithubRepos(): Promise<SearchResult[]> {
+export async function fetchGithubRepos(): Promise<SearchResult[]> {
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
   const api = `https://api.github.com/search/repositories?q=${encodeURIComponent(`created:>${since}`)}&sort=stars&order=desc&per_page=20`;
   const headers: Record<string, string> = {

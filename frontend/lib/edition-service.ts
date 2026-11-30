@@ -29,6 +29,7 @@ import { absoluteUrl } from "./site";
 import { TavilyError, buildSearchContext } from "./tavily";
 import { hostOf, recordFactCheck } from "./usage";
 import { fetchNewsContext, repoWatchFromBlocks } from "./news";
+import { printEdition } from "./printing/workflow";
 import type { ArchivePage, ArchiveQuery, EditionRecord, GazetteEdition, Repo, SearchContext } from "./types";
 
 export class NoEditionFoundError extends Error {}
@@ -155,61 +156,83 @@ async function runPipeline(
   trigger: GenerationTrigger
 ): Promise<EditionRecord> {
   const start = Date.now();
-  // Search once and reuse the results for the fallback provider. Without
-  // search results there is nothing to report, so name the reason and stop.
-  let searchContext: SearchContext;
-  let searchReused: boolean;
-  try {
-    ({ context: searchContext, reused: searchReused } = await loadNewsContext(date));
-  } catch (error) {
-    logServerError("generation.search_failed", error, { date, elapsedMs: Date.now() - start });
-    const reason = error instanceof TavilyError ? error.publicReason : "news search failed";
-    throw new GenerationFailedError(`Generation failed: ${reason}.`, { cause: error });
-  }
-  const allowedUrls = new Set(
-    searchContext.blocks.flatMap((block) => block.results.map((result) => result.url))
-  );
-  const searchMs = Date.now() - start;
   const recentHeadlines = await loadRecentHeadlines(date);
   const recentUrls = await loadRecentSourceUrls(date);
-  const evidenceIndex = buildEvidenceIndex(searchContext.blocks);
-  // GitHub's own data (when available) replaces model-written repo entries.
-  const githubRepos = repoWatchFromBlocks(searchContext.blocks, await loadRecentRepoNames(date));
+
+  // Shared by both pipelines: what the final fact check compares the edition with.
+  let allowedUrls: Set<string>;
+  let evidenceIndex: ReturnType<typeof buildEvidenceIndex>;
+  let githubRepos: Repo[] | null;
+  let searchReused = false;
+  let searchMs = 0;
+  let searchContext: SearchContext;
   let report: GroundingReport | undefined;
+  let fallbackReason: string | undefined;
+  let raw: RawEdition;
+  let model: string;
+  let printSummary: string | undefined;
 
   const verify = (candidate: RawEdition): GazetteEdition => {
     const result = verifyEdition(candidate, { allowedUrls, evidenceIndex, recentUrls, githubRepos });
     report = result.report;
     return result.content;
   };
-  let fallbackReason: string | undefined;
 
-  let raw: RawEdition;
-  let model: string;
-  try {
-    raw = await generateGazette(date, searchContext.serialized, recentHeadlines, searchContext.articles);
-    model = getGroqModelName();
-    verify(raw);
-  } catch (groqError) {
-    logServerError("generation.groq_failed", groqError, { date, elapsedMs: Date.now() - start });
-    if (!isGeminiConfigured()) {
-      throw groqError;
-    }
-    if (Date.now() - start > FALLBACK_CUTOFF_MS) {
-      logEvent("warn", "generation.fallback_skipped", { date, reason: "not enough time left", elapsedMs: Date.now() - start });
-      throw groqError;
-    }
-    fallbackReason = groqError instanceof Error ? groqError.message : String(groqError);
+  if (process.env.PRINT_WORKFLOW !== "legacy") {
+    // The printing workflow: code picks the stories, each Groq key writes its own share one story at a time.
+    const printed = await printEdition({ startedAt: start, recentUrls, recentHeadlines }).catch((error) => {
+      logServerError("generation.printing_failed", error, { date, elapsedMs: Date.now() - start });
+      throw error;
+    });
+    searchMs = Date.now() - start;
+    allowedUrls = printed.allowedUrls;
+    evidenceIndex = printed.evidence;
+    githubRepos = repoWatchFromBlocks([{ topic: "OPEN SOURCE", query: "github", results: printed.githubResults }], await loadRecentRepoNames(date));
+    raw = printed.raw;
+    model = printed.model;
+    printSummary = printed.summary;
+  } else {
+    // Search once and reuse the results for the fallback provider. Without
+    // search results there is nothing to report, so name the reason and stop.
     try {
-      raw = await generateGazetteViaGemini(date, searchContext.serialized, recentHeadlines, searchContext.articles);
-    } catch (geminiError) {
-      // Name both failures so the alert shows why Groq failed, not just the fallback.
-      const geminiReason = geminiError instanceof Error ? geminiError.message : String(geminiError);
-      throw new Error(`Groq failed: ${fallbackReason.slice(0, 300)} | Gemini fallback failed: ${geminiReason.slice(0, 300)}`, {
-        cause: geminiError
-      });
+      ({ context: searchContext, reused: searchReused } = await loadNewsContext(date));
+    } catch (error) {
+      logServerError("generation.search_failed", error, { date, elapsedMs: Date.now() - start });
+      const reason = error instanceof TavilyError ? error.publicReason : "news search failed";
+      throw new GenerationFailedError(`Generation failed: ${reason}.`, { cause: error });
     }
-    model = getGeminiModelName();
+    allowedUrls = new Set(
+      searchContext.blocks.flatMap((block) => block.results.map((result) => result.url))
+    );
+    searchMs = Date.now() - start;
+    evidenceIndex = buildEvidenceIndex(searchContext.blocks);
+    // GitHub's own data (when available) replaces model-written repo entries.
+    githubRepos = repoWatchFromBlocks(searchContext.blocks, await loadRecentRepoNames(date));
+    try {
+      raw = await generateGazette(date, searchContext.serialized, recentHeadlines, searchContext.articles);
+      model = getGroqModelName();
+      verify(raw);
+    } catch (groqError) {
+      logServerError("generation.groq_failed", groqError, { date, elapsedMs: Date.now() - start });
+      if (!isGeminiConfigured()) {
+        throw groqError;
+      }
+      if (Date.now() - start > FALLBACK_CUTOFF_MS) {
+        logEvent("warn", "generation.fallback_skipped", { date, reason: "not enough time left", elapsedMs: Date.now() - start });
+        throw groqError;
+      }
+      fallbackReason = groqError instanceof Error ? groqError.message : String(groqError);
+      try {
+        raw = await generateGazetteViaGemini(date, searchContext.serialized, recentHeadlines, searchContext.articles);
+      } catch (geminiError) {
+        // Name both failures so the alert shows why Groq failed, not just the fallback.
+        const geminiReason = geminiError instanceof Error ? geminiError.message : String(geminiError);
+        throw new Error(`Groq failed: ${fallbackReason.slice(0, 300)} | Gemini fallback failed: ${geminiReason.slice(0, 300)}`, {
+          cause: geminiError
+        });
+      }
+      model = getGeminiModelName();
+    }
   }
 
   const content = verify(raw);
@@ -275,6 +298,7 @@ async function runPipeline(
   await sendNotice(`generation-succeeded:${date}`, `Edition ${date} (No. ${record.issue_num}) published.`, {
     generatedFrom: TRIGGER_LABELS[trigger],
     lead: `[${content.headline.category}] ${content.headline.title}`,
+    printing: printSummary ?? "legacy pipeline",
     contents: `${content.stories.length} stories, ${content.repos.length} repos, market brief ${content.market_brief ? "included" : "missing"}`,
     factCheck: report
       ? `${report.droppedStories.length} stories dropped, ${report.trimmedSentences} unsupported sentences removed, ${report.headlinesReplaced} headlines replaced by source titles, ${report.droppedRepos.length} repos dropped, ${report.repoFixes.length} repo fields blanked`
@@ -283,7 +307,9 @@ async function runPipeline(
     // 450, not 200: Groq's rate-limit message ends with "Requested N. Please try
     // again in Xs", and that tail is what explains the failure.
     model: fallbackReason ? `${model} (Gemini fallback; Groq failed: ${fallbackReason.slice(0, 450)})` : model,
-    timing: `${seconds(record.latency_ms ?? Date.now() - start)} total (search ${seconds(searchMs)}, writing ${seconds((record.latency_ms ?? 0) - searchMs)})`,
+    timing: printSummary
+      ? `${seconds(record.latency_ms ?? Date.now() - start)} total`
+      : `${seconds(record.latency_ms ?? Date.now() - start)} total (search ${seconds(searchMs)}, writing ${seconds((record.latency_ms ?? 0) - searchMs)})`,
     budget: `run ${budget.used} of ${budget.limit} today`,
     url: absoluteUrl(`/gazette/${date}`)
   });
