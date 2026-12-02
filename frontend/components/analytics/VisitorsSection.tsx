@@ -156,7 +156,7 @@ export function VisitorsSection({ token, from, to, zone, clock, onUnauthorized }
                         <Stat label="Engaged readers" value={`${summary.engagedPct}%`} note="scrolled 75%+ or finished" />
                     </dl>
 
-                    <div className="mt-6 grid gap-6 md:grid-cols-3">
+                    <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
                         <div>
                             <h3 className="label mb-2">Top countries</h3>
                             <BarList

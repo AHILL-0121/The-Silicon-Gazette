@@ -530,12 +530,12 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
         <DashContext.Provider value={context}>
             <div className="min-h-screen bg-paper">
                 {/* Header */}
-                <header className="sticky top-0 z-50 border-b border-rule bg-paper/90 backdrop-blur-md">
-                    <div className="page-x pt-3">
-                        <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-                            <div className="flex items-center gap-3">
-                                <h1 className="flex items-baseline gap-3">
-                                    <span className="font-nameplate text-[1.75rem] leading-none">The Silicon Gazette</span>
+                <header className="relative sm:sticky sm:top-0 z-50 border-b border-rule bg-paper/90 backdrop-blur-md">
+                    <div className="page-x pt-2 sm:pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 sm:gap-3">
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                                <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                    <span className="font-nameplate text-2xl leading-none sm:text-[1.75rem]">The Silicon Gazette</span>
                                     <span className="label rounded-full bg-signal px-2.5 py-1 text-signal-ink">Analytics</span>
                                 </h1>
                                 {live !== null && (
@@ -546,7 +546,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                                 )}
                             </div>
 
-                            <div className="relative flex max-w-full flex-wrap items-center justify-end gap-2">
+                            <div className="relative flex w-full max-w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
                                 <div className="hidden md:block"><DisplayControls d={display} /></div>
                                 <div className="md:hidden"><DisplayMenu d={display} /></div>
                                 <SavedViews currentQuery={query} onApply={(saved) => { setView(parseView(saved)); setPickerOpen(false); }} />
@@ -555,24 +555,24 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                                 <button type="button" onClick={() => setPalette("all")} aria-label="Open command palette" title="Command palette (Ctrl+K)"
                                     className="hidden rounded-xl border border-rule bg-surface px-3 py-2 font-mono text-xs text-ink-soft hover:text-ink sm:block">⌘K</button>
 
-                                <nav aria-label="Date range" className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-rule bg-surface p-1">
+                                <nav aria-label="Date range" className="no-scrollbar order-last flex w-full max-w-full sm:order-none sm:w-auto items-center gap-1 overflow-x-auto rounded-xl border border-rule bg-surface p-1">
                                     {RANGES.map((r, i) => {
                                         const active = selection.kind === "preset" && selection.key === r.key;
                                         return (
                                             <button key={r.key} type="button" onClick={() => choosePreset(r.key)} aria-pressed={active} title={`Shortcut: ${i + 1}`}
-                                                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${active ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}>
+                                                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors max-sm:flex-1 sm:px-3 ${active ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}>
                                                 {r.label}
                                             </button>
                                         );
                                     })}
                                     <button type="button" onClick={() => setPickerOpen((open) => !open)} aria-expanded={pickerOpen} aria-haspopup="dialog"
                                         aria-pressed={selection.kind === "custom"} title="Shortcut: c"
-                                        className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${selection.kind === "custom" ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}>
+                                        className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:px-3 text-xs font-medium transition-colors ${selection.kind === "custom" ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}>
                                         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                                             <rect x="2" y="3" width="12" height="11" rx="2" />
                                             <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" strokeLinecap="round" />
                                         </svg>
-                                        {selection.kind === "custom" ? formatRange(selection.from, selection.to) : "Pick dates"}
+                                        {selection.kind === "custom" ? formatRange(selection.from, selection.to) : <><span className="sm:hidden">Dates</span><span className="max-sm:hidden">Pick dates</span></>}
                                     </button>
                                 </nav>
 
@@ -592,14 +592,14 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                 )}
                 {palette && <CommandPalette commands={commands} mode={palette} onClose={() => setPalette(null)} />}
 
-                <div className="page-x space-y-6 py-8">
+                <div className="page-x space-y-5 py-5 sm:space-y-6 sm:py-8">
                     {/* Overview: alerts, KPIs, what changed */}
                     <section id="overview" aria-label="Key metrics" className="scroll-mt-44 space-y-4 sm:scroll-mt-28">
                         <AlertsBanner storageWarning={storageWarning} />
                         <FilterNotice filters={filters} />
                         <GlanceStrip liveNow={live?.activeSessions ?? null} />
                         <h2 className="sr-only">Key metrics</h2>
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                             {summaryLoading && !cur ? (
                                 Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
                             ) : summaryError ? (
@@ -653,7 +653,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                     </Panel>
 
                     <Panel id="stories" title="Stories" subtitle="Top editions and stories, with a drill-down">
-                        <div className="grid gap-6 lg:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                             <Card title="Top editions">{topList("editions", 5)}</Card>
                             <Card title="Top stories">
                                 {topList("stories", 5, (r) => ({ label: r.label, value: r.views, sublabel: r.extra ? `${(r.extra as { completionPct?: number }).completionPct ?? 0}% read` : undefined }))}
@@ -668,7 +668,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                     </Panel>
 
                     <Panel id="behavior" title="Behavior" subtitle="What readers do on the site">
-                        <div className="grid gap-6 lg:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                             <Card title="Interaction events">
                                 {eventsError ? <CardError onRetry={loadAll} /> : eventsData ? <BarList items={eventsData.counts.map((e) => ({ label: e.name, value: e.count }))} valueLabel="Count" /> : <SectionSkeleton />}
                             </Card>
@@ -703,7 +703,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                     </Panel>
 
                     <Panel id="audience" title="Audience">
-                        <div className="grid gap-6 md:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <Card title="Countries">{topList("countries", 4)}</Card>
                             <Card title="Devices">{topList("devices", 3)}</Card>
                         </div>
@@ -774,6 +774,16 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
                         </p>
                     </Panel>
                 </div>
+
+                <footer className="border-t border-rule pb-28 pt-6 sm:pb-16">
+                    <div className="page-x flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+                        <span>The Silicon Gazette · Analytics · days in UTC</span>
+                        <div className="flex items-center gap-2">
+                            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="label rounded-full border border-rule px-3 py-2 text-ink-soft hover:text-ink">Back to top</button>
+                            <button type="button" onClick={() => onLogout()} className="label rounded-full border border-rule px-3 py-2 text-ink-soft hover:text-ink">Sign out</button>
+                        </div>
+                    </div>
+                </footer>
             </div>
         </DashContext.Provider>
     );

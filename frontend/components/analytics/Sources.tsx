@@ -83,7 +83,7 @@ export function SourcesSection({ data }: { data: SourcesData }) {
 
     return (
         <div className="space-y-8">
-            <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_2fr]">
                 <div>
                     <h3 className="label mb-3">Channels · {data.totalSessions.toLocaleString()} sessions</h3>
                     <BarList
@@ -137,7 +137,7 @@ export function SourcesSection({ data }: { data: SourcesData }) {
                 </div>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                 <div className="min-w-0">
                     <h3 className="label mb-3">Campaigns</h3>
                     {data.campaigns.length === 0 ? (
@@ -256,7 +256,7 @@ export function LinkBuilder() {
             <p className="mb-4 text-xs text-muted">
                 Tag every link you post so its visits are credited to the right platform and campaign. Apps like WhatsApp and Discord send no referrer, so an untagged link from them counts as direct.
             </p>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="flex flex-col gap-1.5">
                     <span className="label">Page</span>
                     <input className={field} value={path} onChange={(e) => setPath(e.target.value)} placeholder="/" />

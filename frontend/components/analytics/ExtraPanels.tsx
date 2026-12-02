@@ -289,7 +289,7 @@ export function SearchConsolePanel() {
                             <Stat label="Avg position" value={data.totals.position || "–"} />
                         </dl>
                         {data.daily.length > 1 && <MiniBars values={data.daily.map((d) => d.clicks)} title={(i) => `${data.daily[i].day}: ${data.daily[i].clicks} clicks, ${nf(data.daily[i].impressions)} impressions`} />}
-                        <div className="grid gap-6 lg:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                             <div>
                                 <h4 className="label mb-2">Top searches</h4>
                                 {data.queries.length === 0 ? <Empty>No searches in this range.</Empty>

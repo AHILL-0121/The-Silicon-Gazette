@@ -72,7 +72,7 @@ export function StoryDrilldown({ slug, onSlug }: { slug: string | null; onSlug: 
                                     <Stat label="Finished" value={d.completions} note={d.views ? `${Math.round((d.completions * 100) / d.views)}%` : undefined} />
                                     <Stat label="Avg time on page" value={d.avgSeconds === null ? "–" : `${d.avgSeconds}s`} />
                                 </dl>
-                                <div className="grid gap-6 md:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                     <div>
                                         <h4 className="label mb-2">How far readers scrolled</h4>
                                         <ul className="space-y-1.5">
@@ -93,7 +93,7 @@ export function StoryDrilldown({ slug, onSlug }: { slug: string | null; onSlug: 
                                         <MiniBars values={d.daily.map((x) => x.views)} height={72} title={(i) => `${d.daily[i].day}: ${d.daily[i].views} views`} />
                                     </div>
                                 </div>
-                                <div className="grid gap-6 md:grid-cols-3">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                     <div><h4 className="label mb-2">Shared via</h4><Bars items={d.shares.map((s) => ({ label: s.method, value: s.count }))} empty="Not shared in this range." /></div>
                                     <div><h4 className="label mb-2">Readers came from</h4><Bars items={d.sources.map((s) => ({ label: s.platform, value: s.sessions }))} empty="No source data." /></div>
                                     <div><h4 className="label mb-2">Countries</h4><Bars items={d.countries.map((c) => ({ label: c.country, value: c.views }))} empty="No country data." /></div>
@@ -153,7 +153,7 @@ export function CustomMetrics() {
 
     return (
         <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {metrics.map((m) => {
                     const sample = current.data?.counts[m.den] ?? 0;
                     return (

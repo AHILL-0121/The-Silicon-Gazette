@@ -38,18 +38,18 @@ function Cell({ term, label, value, unit, detail, severity, pulse, infoAlign = "
 }) {
     const sev = SEVERITY_CLASSES[severity ?? "neutral"];
     return (
-        <div className="relative flex min-w-0 flex-col gap-1.5 bg-surface px-5 py-4 first:rounded-bl-2xl last:rounded-br-2xl max-lg:last:rounded-bl-2xl">
+        <div className="relative flex min-w-0 flex-col gap-1 bg-surface px-3.5 py-3 first:rounded-bl-2xl last:rounded-br-2xl max-lg:last:col-span-2 sm:gap-1.5 sm:px-5 sm:py-4 max-lg:last:rounded-bl-2xl">
             <span aria-hidden="true" className={`absolute inset-y-4 left-0 w-1 rounded-r-full ${sev.bar}`} />
             <span className="label flex items-center gap-2">
                 {pulse && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal motion-reduce:animate-none" aria-hidden="true" />}
                 {label}
                 <Info term={term} align={infoAlign} />
             </span>
-            <span className="min-w-0 font-display text-[1.75rem] leading-none tabular-nums">
+            <span className="min-w-0 font-display text-2xl leading-none sm:text-[1.75rem] tabular-nums">
                 {value}
                 {unit && <span className="ml-1.5 font-sans text-sm font-medium text-muted">{unit}</span>}
             </span>
-            <span className={`line-clamp-2 min-h-[2rem] text-xs font-medium leading-4 ${sev.text}`}>{detail}</span>
+            <span className={`line-clamp-3 min-h-[2rem] text-xs font-medium leading-4 ${sev.text}`}>{detail}</span>
         </div>
     );
 }
@@ -116,14 +116,14 @@ export function GlanceStrip({ liveNow }: { liveNow: number | null }) {
 
     return (
         <section aria-label="Today at a glance" className="rounded-2xl border border-rule bg-surface">
-            <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-rule bg-surface px-5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-t-2xl border-b border-rule bg-surface px-3.5 py-2.5 sm:px-5">
                 <h2 className="label flex items-center gap-2 text-ink">
                     <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
                     Today at a glance
                 </h2>
-                <span className="label">UTC day · updates every minute</span>
+                <span className="label normal-case sm:uppercase">UTC day · updates every minute</span>
             </div>
-            <div className="grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-px bg-rule lg:grid-cols-5">
                 <Cell
                     term="readers now"
                     label="Readers now"

@@ -38,10 +38,10 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
     }, [sections]);
 
     return (
-        <nav aria-label="Sections" className="flex items-center gap-1 overflow-x-auto pb-2">
+        <nav aria-label="Sections" className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
             {sections.map((s) => (
                 <button key={s.id} type="button" onClick={() => jumpTo(s.id)} aria-current={active === s.id ? "true" : undefined}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors ${active === s.id ? "bg-signal text-signal-ink" : "text-ink-soft hover:text-ink"}`}>
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${active === s.id ? "bg-signal text-signal-ink" : "text-ink-soft hover:text-ink"}`}>
                     {s.label}
                 </button>
             ))}
@@ -113,7 +113,7 @@ export function DisplayMenu({ d }: { d: DisplayState }) {
                 {d.zone} · {d.clock} ▾
             </button>
             {open && (
-                <div role="dialog" aria-label="Display settings" className="absolute right-0 top-full z-[60] mt-2 w-72 rounded-2xl border border-rule bg-surface p-4 shadow-xl">
+                <div role="dialog" aria-label="Display settings" className="absolute right-0 top-full z-[60] mt-2 w-72 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto rounded-2xl border border-rule bg-surface p-4 shadow-xl">
                     <DisplayControls d={d} stacked />
                 </div>
             )}
@@ -167,7 +167,7 @@ export function SavedViews({ currentQuery, onApply }: { currentQuery: string; on
                 Views ▾
             </button>
             {open && (
-                <div role="dialog" aria-label="Saved views" className="absolute right-0 top-full z-[60] mt-2 w-72 rounded-2xl border border-rule bg-surface p-4 shadow-xl">
+                <div role="dialog" aria-label="Saved views" className="absolute right-0 top-full z-[60] mt-2 w-72 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto rounded-2xl border border-rule bg-surface p-4 shadow-xl">
                     {views.length === 0 ? <p className="mb-3 text-xs text-muted">No saved views yet. Set up the range and display you like, name it below.</p> : (
                         <ul className="mb-3 space-y-1">
                             {views.map((v) => (

@@ -27,7 +27,7 @@ export function Info({ term, entry, align = "left" }: { term?: string; entry?: G
             <span
                 id={id}
                 role="tooltip"
-                className={`pointer-events-none invisible absolute top-full z-[70] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-rule bg-surface p-3.5 text-left opacity-0 shadow-xl transition-opacity duration-150 group-hover/info:visible group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:opacity-100 ${position}`}
+                className={`pointer-events-none absolute top-full z-[70] mt-2 hidden w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-rule bg-surface p-3.5 text-left opacity-0 shadow-xl transition-opacity duration-150 group-hover/info:block group-hover/info:opacity-100 group-focus-within/info:block group-focus-within/info:opacity-100 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto max-sm:max-w-none max-sm:translate-x-0 ${position}`}
             >
                 <span className="block font-display text-base leading-tight text-ink">{data.title}</span>
                 <span className="mt-1.5 block text-xs leading-relaxed text-ink-soft">{data.what}</span>

@@ -52,6 +52,7 @@
   }
 
   html {
+    overflow-x: clip;
     background: rgb(var(--paper));
     -webkit-text-size-adjust: 100%;
   }
@@ -79,6 +80,13 @@
 }
 
 @layer components {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .page-x {
     @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-10;
   }

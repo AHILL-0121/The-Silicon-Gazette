@@ -72,7 +72,7 @@ export function HeatmapPanel() {
                         <div className="overflow-x-auto">
                             <div className="min-w-[36rem]" role="img"
                                 aria-label={`Heatmap of page views by weekday and hour in ${zone}. Busiest: ${slots.map((s) => `${WEEKDAYS[s.d]} ${hourLabel(s.h)}h ${s.v} views`).join(", ")}`}>
-                                <div className="grid gap-px" style={{ gridTemplateColumns: "2.5rem repeat(24, minmax(0, 1fr))" }}>
+                                <div className="grid grid-cols-1 gap-px" style={{ gridTemplateColumns: "2.5rem repeat(24, minmax(0, 1fr))" }}>
                                     <span />
                                     {Array.from({ length: 24 }, (_, h) => (
                                         <span key={h} className="text-center font-mono text-[10px] text-muted">{h % 3 === 0 ? hourLabel(h) : ""}</span>
@@ -298,7 +298,7 @@ export function NavPanel() {
                 if (data.transitions.length === 0) return <Empty>No page views in this range.</Empty>;
                 const max = Math.max(...data.transitions.map((t) => t.count), 1);
                 return (
-                    <div className="grid gap-6 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <h4 className="label mb-2">Where readers go next</h4>
                             <ul className="space-y-1.5">
@@ -413,7 +413,7 @@ export function PreviewsPanel() {
             {(data) => {
                 if (data.platforms.length === 0) return <Empty>No link previews fetched in this range.</Empty>;
                 return (
-                    <div className="grid gap-6 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <table className={`w-full border-collapse ${cell.text}`}>
                                 <thead><tr className="border-b border-rule"><Th>Platform</Th><Th right>Previews</Th><Th right>Visits from it</Th></tr></thead>
