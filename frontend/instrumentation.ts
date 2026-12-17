@@ -2,6 +2,10 @@ import type { Instrumentation } from "next";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  // Production instances cold-start constantly (crawlers, cron, visitors). Each
+  // check hit Neon, Groq, Tavily and Gemini, woke the suspended database and
+  // paged Slack whenever the wake-up timed out. /api/health covers monitoring.
+  if (process.env.NODE_ENV === "production") return;
   const { runStartupChecks } = await import("@/lib/startup-checks");
   // Fire and forget: the checks make four network calls and only log. Awaiting
   // them held back "Ready" in dev and every serverless cold start.
