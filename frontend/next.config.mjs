@@ -30,7 +30,8 @@ const nextConfig = {
 				]
 			},
 			{
-				source: "/api/analytics/:path*",
+				// The bundle route sets its own (private, short) cache header.
+				source: "/api/analytics/:path((?!bundle$).*)",
 				headers: [{ key: "Cache-Control", value: "no-store" }]
 			},
 			{

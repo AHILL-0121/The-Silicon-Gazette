@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { markLeave } from "@/lib/analytics/session";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 /**
  * Page-close beacon. Always returns 204 — even on error — so the browser

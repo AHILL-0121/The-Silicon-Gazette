@@ -318,7 +318,6 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
     const [storageError, setStorageError] = useState(false);
 
     const [live, setLive] = useState<LiveData | null>(null);
-    const liveTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     const [exporting, setExporting] = useState<string | null>(null);
     const [exportError, setExportError] = useState<string | null>(null);
@@ -346,17 +345,35 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
 
         const filterQuery = qs({ f_device: filters.device, f_country: filters.country, f_channel: filters.channel });
         const q = `from=${from}&to=${to}${filterQuery ? `&${filterQuery}` : ""}`;
-        const settle = <T,>(promise: Promise<T>) =>
-            promise.then((value) => ({ ok: true as const, value }), (reason: Error) => ({ ok: false as const, reason }));
+        type Part = { status: number; body: unknown };
+        const fromPart = (part: Part | undefined) =>
+            part && part.status >= 200 && part.status < 300
+                ? { ok: true as const, value: part.body }
+                : { ok: false as const, reason: new Error(String(part?.status ?? 500)) };
 
-        const [sumRes, tsRes, topRes, evRes, srcRes, stRes] = await Promise.all([
-            settle(apiFetch(`/api/analytics/summary?${q}`, token)),
-            settle(apiFetch(`/api/analytics/timeseries?${q}&granularity=${granularity}`, token)),
-            Promise.allSettled(TOP_KINDS.map((kind) => apiFetch(`/api/analytics/top?${q}&kind=${kind}`, token))),
-            settle(apiFetch(`/api/analytics/events?${q}`, token)),
-            settle(apiFetch(`/api/analytics/sources?${q}`, token)),
-            settle(apiFetch(`/api/analytics/storage`, token))
-        ]);
+        // One request for every section; each part carries its own status.
+        let bundle: { summary: Part; timeseries: Part; events: Part; sources: Part; storage: Part; top: Part[] } | null = null;
+        let bundleError: Error = new Error("500");
+        try {
+            bundle = await apiFetch(
+                `/api/analytics/bundle?${q}&granularity=${granularity}&kinds=${TOP_KINDS.join(",")}`,
+                token
+            );
+        } catch (err) {
+            bundleError = err as Error;
+        }
+        const failed = { ok: false as const, reason: bundleError };
+        const sumRes = bundle ? fromPart(bundle.summary) : failed;
+        const tsRes = bundle ? fromPart(bundle.timeseries) : failed;
+        const evRes = bundle ? fromPart(bundle.events) : failed;
+        const srcRes = bundle ? fromPart(bundle.sources) : failed;
+        const stRes = bundle ? fromPart(bundle.storage) : failed;
+        const topRes = TOP_KINDS.map((_, i) => {
+            const result = bundle ? fromPart(bundle.top[i]) : failed;
+            return result.ok
+                ? { status: "fulfilled" as const, value: result.value }
+                : { status: "rejected" as const, reason: result.reason };
+        });
 
         if (sumRes.ok) setSummary(sumRes.value as SummaryData);
         else if (!load401(sumRes.reason)) setSummaryError(true);
@@ -391,7 +408,7 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
         loadAll();
     }, [loadAll]);
 
-    // Live counter every 30 s
+    // Live counter: on load and whenever the tab is refocused
     useEffect(() => {
         const loadLive = async () => {
             try {
@@ -401,10 +418,12 @@ export function Dashboard({ token, onLogout }: DashboardProps) {
             }
         };
         loadLive();
-        liveTimerRef.current = setInterval(loadLive, 30_000);
-        return () => {
-            if (liveTimerRef.current) clearInterval(liveTimerRef.current);
+        // No polling: refresh when the tab becomes visible again.
+        const onVisible = () => {
+            if (document.visibilityState === "visible") loadLive();
         };
+        document.addEventListener("visibilitychange", onVisible);
+        return () => document.removeEventListener("visibilitychange", onVisible);
     }, [token, load401]);
 
     /** CSV download through fetch, so the Bearer token is sent (a plain link can't send it). */

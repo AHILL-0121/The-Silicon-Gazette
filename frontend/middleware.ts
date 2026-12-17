@@ -2,6 +2,7 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server
 
 import { recordLinkPreview } from "@/lib/analytics/previews";
 import { previewBotPlatform } from "@/lib/analytics/sources";
+import { toEditionDate } from "@/lib/date";
 import { THEME_SCRIPT } from "@/lib/theme-script";
 
 // ---------------------------------------------------------------------------
@@ -22,8 +23,44 @@ function themeScriptHash(): Promise<string> {
     return themeHash;
 }
 
+// Paths only vulnerability scanners ask for. Answering 404 here, at the edge,
+// skips rendering the app's not-found page for every probe.
+const SCANNER_PATH =
+    /^\/(wp-|wordpress|xmlrpc|phpmyadmin|pma|cgi-bin|vendor\/|\.git|\.env|\.aws|\.ssh|\.svn|\.ds_store|actuator|server-status|boaform|hudson|jenkins|solr|manager\/html)|\.(php\d?|asp|aspx|jsp|cgi|env|sql|bak|old|zip|tar|gz|rar|ini|ya?ml|log|git|swp)$/i;
+
+const PAST_PAGE = /^\/gazette\/(\d{4}-\d{2}-\d{2})(\/story\/[^/]+)?\/?$/;
+
+const EDGE_CACHE_404 = "public, s-maxage=86400, stale-while-revalidate=86400";
+
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
     const { pathname } = request.nextUrl;
+
+    if (SCANNER_PATH.test(pathname)) {
+        return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": EDGE_CACHE_404 } });
+    }
+
+    if (request.method === "GET" || request.method === "HEAD") {
+        // The home page only redirects to today's edition: do it here, not in a function.
+        if (pathname === "/") {
+            const response = NextResponse.redirect(new URL(`/gazette/${toEditionDate()}`, request.url), 307);
+            response.headers.set("Cache-Control", "public, s-maxage=300");
+            recordPreview(request, event);
+            return response;
+        }
+
+        // /past/* is an internal twin of /gazette/*; never serve it under its own URL.
+        if (pathname.startsWith("/past/")) {
+            return NextResponse.redirect(new URL(pathname.replace(/^\/past\//, "/gazette/"), request.url), 308);
+        }
+
+        // Printed (past) editions never change: serve them from the cached twin.
+        const past = PAST_PAGE.exec(pathname);
+        if (past && past[1] < toEditionDate()) {
+            recordPreview(request, event);
+            return NextResponse.rewrite(new URL(pathname.replace(/^\/gazette\//, "/past/"), request.url));
+        }
+    }
+
     if (!pathname.startsWith("/analytics")) {
         recordPreview(request, event);
         return NextResponse.next();
@@ -70,6 +107,7 @@ function recordPreview(request: NextRequest, event: NextFetchEvent): void {
 }
 
 export const config = {
-    // Pages only: no API routes, social-card images, Next.js assets or files with an extension.
-    matcher: ["/((?!api/|og/|_next/|.*\\.[a-zA-Z0-9]+$).*)"]
+    // Pages, plus any path that looks like a scanner probe (those have file
+    // extensions). Skipped: API routes, social-card images and Next.js assets.
+    matcher: ["/((?!api/|og/|_next/|favicon\\.ico|robots\\.txt|sitemap\\.xml|llms\\.txt|icon\\.png|apple-icon\\.png).*)"]
 };

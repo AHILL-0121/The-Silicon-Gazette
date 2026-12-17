@@ -6,6 +6,7 @@ import { isMissingTable } from "@/lib/analytics/counters";
 import { isOkSession, requireAnalyticsSession } from "@/lib/analytics/session";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);

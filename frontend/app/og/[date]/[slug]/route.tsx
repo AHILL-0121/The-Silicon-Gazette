@@ -9,7 +9,7 @@ import { lookupStory } from "@/lib/story-lookup";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ date: string; slug: string }> }) {
   const { date, slug } = await params;
   const loaded = await lookupStory(date, slug).catch(() => null);
-  if (loaded?.kind !== "ok") return NextResponse.redirect(new URL(FALLBACK_CARD_PATH, request.url), 302);
+  if (loaded?.kind !== "ok") return NextResponse.redirect(new URL(FALLBACK_CARD_PATH, request.url), { status: 302, headers: { "Cache-Control": "public, s-maxage=600" } });
 
   const { edition, story } = loaded;
   return renderCard(

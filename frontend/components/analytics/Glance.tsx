@@ -11,7 +11,6 @@ interface DaySummary { views: number; visitors: number; sessions: number; shares
 interface SummaryData { current: DaySummary; previous: DaySummary }
 interface TopRow { label: string; views: number }
 
-const REFRESH_MS = 60_000;
 
 function dayOffset(days: number): string {
     const d = new Date();
@@ -87,10 +86,14 @@ export function GlanceStrip({ liveNow }: { liveNow: number | null }) {
             }
         };
         load();
-        const timer = setInterval(load, REFRESH_MS);
+        // No polling: refresh when the tab becomes visible again.
+        const onVisible = () => {
+            if (document.visibilityState === "visible") load();
+        };
+        document.addEventListener("visibilitychange", onVisible);
         return () => {
             cancelled = true;
-            clearInterval(timer);
+            document.removeEventListener("visibilitychange", onVisible);
         };
     }, [token]);
 

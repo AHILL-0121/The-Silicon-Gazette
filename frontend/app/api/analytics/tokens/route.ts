@@ -6,6 +6,7 @@ import { isOkSession, requireAnalyticsSession } from "@/lib/analytics/session";
 import { createToken, listTokens, revokeToken } from "@/lib/analytics/tokens";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const MAX_ACTIVE = 10;

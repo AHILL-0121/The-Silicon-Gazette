@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-const HEARTBEAT_MS = 60_000;
+const HEARTBEAT_MS = 2 * 60_000; // must stay under the server's 3 min R4 window
 const WARN_MS = 19 * 60_000;
 const LOGOUT_MS = 20 * 60_000;
 
@@ -18,13 +18,12 @@ export function SessionGuard({ token, onLogout, children }: SessionGuardProps) {
     const [showWarning, setShowWarning] = useState(false);
     const activeRef = useRef(false);
     const lastActivityRef = useRef(Date.now());
-    const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const lastBeatRef = useRef(0);
     const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const warnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const logout = useCallback(
         (reason: string) => {
-            if (heartbeatRef.current) clearInterval(heartbeatRef.current);
             if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
             if (warnTimerRef.current) clearTimeout(warnTimerRef.current);
             onLogout(reason);
@@ -80,22 +79,24 @@ export function SessionGuard({ token, onLogout, children }: SessionGuardProps) {
         // Activity tracking
         const onActivity = () => {
             activeRef.current = true;
-            lastActivityRef.current = Date.now();
+            const now = Date.now();
+            lastActivityRef.current = now;
             resetTimers();
+            // No timer: only ping the server when the user is active, at most
+            // once per HEARTBEAT_MS, so an idle or hidden tab costs nothing.
+            if (now - lastBeatRef.current >= HEARTBEAT_MS) {
+                lastBeatRef.current = now;
+                activeRef.current = false;
+                sendHeartbeat(true);
+            }
         };
         ACTIVITY_EVENTS.forEach((ev) => {
             window.addEventListener(ev, onActivity, { passive: true });
         });
 
         // Initial heartbeat on mount (verify session still good)
+        lastBeatRef.current = Date.now();
         sendHeartbeat(false);
-
-        // Periodic heartbeat
-        heartbeatRef.current = setInterval(() => {
-            const active = activeRef.current;
-            activeRef.current = false;
-            sendHeartbeat(active);
-        }, HEARTBEAT_MS);
 
         // Start idle timers
         resetTimers();
@@ -112,7 +113,6 @@ export function SessionGuard({ token, onLogout, children }: SessionGuardProps) {
         return () => {
             ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, onActivity));
             window.removeEventListener("pagehide", onPageHide);
-            if (heartbeatRef.current) clearInterval(heartbeatRef.current);
             if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
             if (warnTimerRef.current) clearTimeout(warnTimerRef.current);
         };

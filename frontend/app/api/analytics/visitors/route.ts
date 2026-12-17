@@ -6,6 +6,7 @@ import { isOkSession, requireAnalyticsSession } from "@/lib/analytics/session";
 import { queryVisitors } from "@/lib/analytics/visitors";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 const querySchema = z.object({
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

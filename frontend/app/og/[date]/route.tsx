@@ -11,7 +11,7 @@ import { CARD_CACHE, FALLBACK_CARD_PATH, parseTheme, renderCard } from "@/lib/og
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
-  const fallback = () => NextResponse.redirect(new URL(FALLBACK_CARD_PATH, request.url), 302);
+  const fallback = () => NextResponse.redirect(new URL(FALLBACK_CARD_PATH, request.url), { status: 302, headers: { "Cache-Control": "public, s-maxage=600" } });
 
   const today = toEditionDate();
   if (!isValidEditionDate(date) || compareEditionDate(date, today) > 0) return fallback();

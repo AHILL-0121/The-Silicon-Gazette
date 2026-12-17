@@ -9,6 +9,7 @@ import { verifyPassword } from "@/lib/analytics/auth";
 import { createSession } from "@/lib/analytics/session";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 // Login rate limit: 5 per 15 min per IP, fails closed in production
 let loginLimiter: Ratelimit | null = null;

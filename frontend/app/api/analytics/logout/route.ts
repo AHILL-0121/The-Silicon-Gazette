@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { isOkSession, requireAnalyticsSession, revokeSession } from "@/lib/analytics/session";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 export async function POST(req: Request) {
     const check = await requireAnalyticsSession(req);

@@ -240,8 +240,8 @@ function Card({ data, theme }: { data: CardData; theme: OgTheme }) {
 
 /** Cache lifetimes: past editions never change, today's can until it is printed. */
 export const CARD_CACHE = {
-  today: "public, max-age=300, s-maxage=300, stale-while-revalidate=3600",
-  past: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+  today: "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+  past: "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800"
 };
 
 export async function renderCard(data: CardData, theme: OgTheme, cacheControl: string): Promise<ImageResponse> {

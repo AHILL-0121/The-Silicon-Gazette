@@ -5,6 +5,7 @@ import { getEditionForDate } from "@/lib/edition-service";
 import { logServerError } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 type RouteContext = {
   params: Promise<{

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { runHealthChecks } from "@/lib/health";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 /**
  * Health check for uptime monitors (UptimeRobot, Better Stack, cron-job.org…).
